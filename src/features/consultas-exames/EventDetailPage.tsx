@@ -26,6 +26,7 @@ import {
 } from './api'
 import { EventFormDialog } from './EventFormDialog'
 import { AttachmentsPanel } from './AttachmentsPanel'
+import { EventDeleteAction } from './EventDeleteAction'
 
 interface EventDetailPageProps {
   kind: EventKind
@@ -235,10 +236,13 @@ export function EventDetailPage({ eventId, kind }: EventDetailPageProps) {
             {patient ? ` · ${patient.nome}` : ''}
           </p>
         </div>
-        <Button onClick={() => setIsEditOpen(true)} variant="outline">
-          <Pencil aria-hidden="true" size={17} />
-          Editar
-        </Button>
+        <div className="event-detail-heading__actions">
+          <Button onClick={() => setIsEditOpen(true)} variant="outline">
+            <Pencil aria-hidden="true" size={17} />
+            Editar
+          </Button>
+          <EventDeleteAction eventId={eventId} kind={kind} />
+        </div>
       </header>
 
       <div className="detail-layout">

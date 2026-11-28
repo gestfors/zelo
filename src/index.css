@@ -3724,6 +3724,25 @@ a {
   margin-top: 0.5rem;
 }
 
+.event-card__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+}
+
+.event-delete-action {
+  flex: 0 0 auto;
+}
+
+.event-detail-heading__actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.55rem;
+}
+
 .event-list-page--exame .event-card__date {
   border-color: color-mix(
     in srgb,
@@ -3781,6 +3800,20 @@ a {
   .event-card__date {
     padding: 0.45rem 0.65rem;
     font-size: 0.8rem;
+  }
+
+  .event-card__actions {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+  }
+
+  .event-detail-heading__actions {
+    width: 100%;
+  }
+
+  .event-detail-heading__actions > .ui-button {
+    flex: 1 1 auto;
   }
 }
 

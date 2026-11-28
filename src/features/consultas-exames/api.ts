@@ -6,6 +6,7 @@ import {
 } from '@/lib/dates'
 import { isEventRescheduled } from '@/features/whatsapp/model'
 import { getSupabaseClient } from '@/lib/supabase'
+import { deleteAttachment, listAttachments } from './attachments-api'
 import type { ConsultationFormValues, ExamFormValues } from './schema'
 
 export type EventKind = 'consulta' | 'exame'
@@ -307,6 +308,43 @@ export async function updateEventStatus(
       : await invalidateDismissedReminders(userId, kind, eventId)
 
   return { remindersInvalidated }
+}
+
+export async function deleteEvent(
+  userId: string,
+  kind: EventKind,
+  eventId: string,
+) {
+  const client = getSupabaseClient()
+  const attachments = await listAttachments(userId, kind, eventId)
+
+  for (const attachment of attachments) {
+    const result = await deleteAttachment(userId, attachment)
+    if (!result.complete) {
+      throw new Error('NÃO FOI POSSÍVEL REMOVER OS ANEXOS')
+    }
+  }
+
+  const result =
+    kind === 'consulta'
+      ? await client
+          .from('consultas')
+          .delete()
+          .eq('id', eventId)
+          .eq('user_id', userId)
+          .select('id')
+          .maybeSingle()
+      : await client
+          .from('exames')
+          .delete()
+          .eq('id', eventId)
+          .eq('user_id', userId)
+          .select('id')
+          .maybeSingle()
+
+  if (result.error || !result.data) {
+    throw new Error('NÃO FOI POSSÍVEL EXCLUIR O REGISTRO')
+  }
 }
 
 export async function getEventSuggestions(userId: string) {

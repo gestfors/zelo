@@ -22,6 +22,7 @@ import {
   getEventTitle,
 } from './event-presentation'
 import { EventFormDialog } from './EventFormDialog'
+import { EventDeleteAction } from './EventDeleteAction'
 import { useEvents } from './hooks'
 
 interface EventListPageProps {
@@ -314,7 +315,14 @@ function EventListItem({
           )}
         </p>
       </div>
-      <Badge variant={status.variant}>{status.label}</Badge>
+      <div className="event-card__actions">
+        <Badge variant={status.variant}>{status.label}</Badge>
+        <EventDeleteAction
+          compact
+          eventId={event.record.id}
+          kind={event.kind}
+        />
+      </div>
     </Card>
   )
 }

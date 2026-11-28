@@ -89,6 +89,14 @@ Deno.serve(async (req) => {
     .neq('lembrete_app', 'nenhum')
 
   if (consultas.error || exames.error) {
+    console.error('Falha ao consultar eventos para lembretes por e-mail', {
+      consultas: consultas.error
+        ? { code: consultas.error.code, message: consultas.error.message }
+        : null,
+      exames: exames.error
+        ? { code: exames.error.code, message: exames.error.message }
+        : null,
+    })
     return new Response('Erro ao consultar dados', { status: 500 })
   }
 
