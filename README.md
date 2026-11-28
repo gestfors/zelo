@@ -58,6 +58,9 @@ Webapp familiar para organizar consultas, exames e lembretes de saúde.
 - Os arquivos em `supabase/migrations/` são incrementais e não são executados
   pelo front-end. Revise cada migration contra o estado atual do projeto e
   aplique manualmente pelo SQL Editor somente o que ainda for necessário.
+- Para habilitar o perfil e o avatar desta versão, revise e execute o conteúdo
+  de `supabase/migrations/20261128190000_perfis_usuario.sql` no SQL Editor. A
+  consulta cria `perfis`, o bucket privado `avatares` e as políticas por dono.
 - O cliente web usa exclusivamente `VITE_SUPABASE_URL` e a chave pública
   `VITE_SUPABASE_ANON_KEY`. Essas variáveis ficam visíveis no bundle; nunca
   configure `service_role`, secrets de SMTP ou `CRON_SECRET` no app.
@@ -150,7 +153,8 @@ Vite usa `BASE_PATH` para gerar os caminhos de assets e do service worker. O
 
 `src/types/database.types.ts` foi gerado pela Supabase CLI a partir do projeto
 Zelo. As tabelas públicas utilizadas são `pacientes`,
-`consultas`, `exames`, `anexos`, `configuracoes` e `lembretes_dispensados`.
+`consultas`, `exames`, `anexos`, `configuracoes`, `lembretes_dispensados` e
+`perfis`.
 Os estados usados pela interface respeitam os enums reais:
 
 - `status_consulta`: `agendado`, `confirmado`, `realizado`, `cancelado`
@@ -172,6 +176,11 @@ e-mail acrescenta
 `supabase/migrations/20261128020000_email_reminders.sql`. Ela não é executada
 pelo front-end. Revise e aplique-a manualmente somente se essas colunas e tabela
 ainda não existirem.
+
+A migration `20261128190000_perfis_usuario.sql` acrescenta a tabela `perfis` e
+o bucket privado `avatares`, com RLS e políticas de Storage que isolam cada
+perfil e cada arquivo pelo `auth.uid()`. Avatares são exibidos por URL assinada
+temporária; não torne esse bucket público.
 
 Para atualizar os tipos após uma migration aprovada, gere-os manualmente e
 revise o diff:

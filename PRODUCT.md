@@ -35,6 +35,8 @@ são os beneficiários dos cuidados, não operadores diretos do app.
 ## Capabilities and Constraints
 
 - O app organiza pacientes, consultas, exames, anexos, configurações e lembretes.
+- A conta tem perfil editável com nome e avatar; o e-mail de autenticação é somente leitura. O sidebar mostra o perfil e a ação de sair.
+- Na barra superior, somente o atalho de notificações permanece; rotas extras no mobile ficam no menu inferior “Mais”.
 - A aplicação e o build são estáticos; hospedagem prevista na Hostinger.
 - Supabase fornece banco de dados, autenticação e armazenamento. O acesso aos dados deve respeitar RLS e o armazenamento privado.
 - Não usar servidor próprio, SSR, serviços pagos ou backend próprio; as únicas funções de backend permitidas são as Edge Functions Supabase `enviar-lembretes-email` e `convidar-usuario`.

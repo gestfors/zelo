@@ -1,23 +1,25 @@
 import {
   CalendarDays,
   CalendarHeart,
+  Ellipsis,
   FileHeart,
   FileText,
   LayoutDashboard,
   LogOut,
   Settings2,
+  UserRound,
   UsersRound,
   WandSparkles,
   type LucideIcon,
 } from 'lucide-react'
 import { Suspense, useState } from 'react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
 import { LoadingStatus } from '@/components/ui/loading-status'
 import { useAuth } from '@/features/auth/AuthContext'
 import { ReminderBell } from '@/features/lembretes/ReminderBell'
 import { ReminderNotificationRuntime } from '@/features/lembretes/ReminderNotificationRuntime'
+import { useUserProfile } from '@/features/perfil/hooks'
 
 interface NavigationItem {
   to: string
@@ -36,17 +38,33 @@ const desktopNavigation: NavigationItem[] = [
   { to: '/configuracoes', label: 'Configurações', icon: Settings2 },
 ]
 
-const mobileNavigation = desktopNavigation.slice(0, 5)
+const mobileNavigation = desktopNavigation.slice(0, 4)
+const secondaryMobileNavigation = desktopNavigation.slice(4, 6)
+const mobileSettingsNavigation = desktopNavigation[6]
 
-function NavigationLink({ item }: { item: NavigationItem }) {
+function NavigationLink({
+  iconOnly = false,
+  item,
+  onNavigate,
+}: {
+  iconOnly?: boolean
+  item: NavigationItem
+  onNavigate?: () => void
+}) {
   const Icon = item.icon
 
   return (
     <NavLink
+      aria-label={iconOnly ? item.label : undefined}
       className={({ isActive }) =>
-        isActive ? 'nav-link nav-link--active' : 'nav-link'
+        iconOnly
+          ? `mobile-nav-item${isActive ? ' mobile-nav-item--active' : ''}`
+          : isActive
+            ? 'nav-link nav-link--active'
+            : 'nav-link'
       }
       end={item.end}
+      onClick={onNavigate}
       to={item.to}
     >
       <Icon
@@ -55,14 +73,44 @@ function NavigationLink({ item }: { item: NavigationItem }) {
         size={19}
         strokeWidth={1.9}
       />
-      <span>{item.label}</span>
+      <span className={iconOnly ? 'sr-only' : undefined}>{item.label}</span>
     </NavLink>
   )
 }
 
+function getMobileNavigationIndex(pathname: string) {
+  if (pathname === '/') return 0
+  if (pathname.startsWith('/consultas')) return 1
+  if (pathname.startsWith('/exames')) return 2
+  if (pathname.startsWith('/calendario')) return 3
+  if (pathname.startsWith('/pacientes') || pathname.startsWith('/pdf')) return 4
+  return 5
+}
+
 export function AppShell() {
-  const { signOut } = useAuth()
+  const { session, signOut } = useAuth()
+  const location = useLocation()
   const [isSigningOut, setIsSigningOut] = useState(false)
+  const [showMoreNavigation, setShowMoreNavigation] = useState(false)
+  const profileQuery = useUserProfile(session?.user.id)
+  const email = session?.user.email ?? ''
+  const fallbackName = (() => {
+    const fullName = session?.user.user_metadata.full_name
+    const name = session?.user.user_metadata.name
+    if (typeof fullName === 'string' && fullName.trim()) return fullName.trim()
+    if (typeof name === 'string' && name.trim()) return name.trim()
+    return email.split('@')[0] || 'Minha conta'
+  })()
+  const profileName = profileQuery.data?.profile?.nome || fallbackName
+  const avatarUrl = profileQuery.data?.avatarUrl
+  const initials = profileName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toLocaleUpperCase('pt-BR'))
+    .join('')
+  const pageMobileIndex = getMobileNavigationIndex(location.pathname)
+  const mobileActiveIndex = showMoreNavigation ? 4 : pageMobileIndex
 
   async function handleSignOut() {
     setIsSigningOut(true)
@@ -107,7 +155,37 @@ export function AppShell() {
             </NavLink>
           )}
         </nav>
-        <p className="sidebar-footer">Um espaço de cuidado, feito com calma.</p>
+        <div className="sidebar-account-card">
+          <Link
+            aria-label="Editar perfil"
+            className="sidebar-account-profile"
+            to="/configuracoes"
+          >
+            <span className="sidebar-account-avatar">
+              {avatarUrl ? (
+                <img alt="" src={avatarUrl} />
+              ) : initials ? (
+                <span aria-hidden="true">{initials}</span>
+              ) : (
+                <UserRound aria-hidden="true" size={22} />
+              )}
+            </span>
+            <span className="sidebar-account-copy">
+              <span className="sidebar-account-name">{profileName}</span>
+              <span className="sidebar-account-email">{email}</span>
+            </span>
+          </Link>
+          <button
+            aria-label="Sair da conta"
+            className="sidebar-account-logout"
+            disabled={isSigningOut}
+            onClick={() => void handleSignOut()}
+            type="button"
+          >
+            <LogOut aria-hidden="true" size={16} />
+            {isSigningOut ? 'Saindo…' : 'Sair'}
+          </button>
+        </div>
       </aside>
 
       <div className="app-frame">
@@ -120,31 +198,6 @@ export function AppShell() {
           </div>
           <div className="topbar-actions">
             <ReminderBell />
-            <NavLink aria-label="PDF" className="topbar-mobile-link" to="/pdf">
-              <FileText aria-hidden="true" size={19} />
-              <span className="sr-only">PDF</span>
-            </NavLink>
-            <NavLink
-              aria-label="Configurações"
-              className="topbar-mobile-link"
-              to="/configuracoes"
-            >
-              <Settings2 aria-hidden="true" size={19} />
-              <span className="sr-only">Configurações</span>
-            </NavLink>
-            <Button
-              aria-label="Sair da conta"
-              className="topbar-logout"
-              loading={isSigningOut}
-              onClick={handleSignOut}
-              title="Sair da conta"
-              variant="ghost"
-            >
-              {!isSigningOut && <LogOut aria-hidden="true" size={18} />}
-              <span className="topbar-logout__label">
-                {isSigningOut ? 'Saindo…' : 'Sair'}
-              </span>
-            </Button>
           </div>
         </header>
         <main className="app-content" id="main-content" tabIndex={-1}>
@@ -166,9 +219,73 @@ export function AppShell() {
       <ReminderNotificationRuntime />
 
       <nav aria-label="Navegação principal" className="mobile-nav">
-        {mobileNavigation.map((item) => (
-          <NavigationLink item={item} key={item.to} />
-        ))}
+        <div className="mobile-nav-track">
+          <span
+            aria-hidden="true"
+            className="mobile-nav-indicator"
+            style={{ left: `${(mobileActiveIndex / 6) * 100}%` }}
+          />
+          {mobileNavigation.map((item) => (
+            <NavigationLink iconOnly item={item} key={item.to} />
+          ))}
+          <button
+            aria-expanded={showMoreNavigation}
+            aria-label="Mais páginas"
+            className={`mobile-nav-item mobile-nav-more-toggle${showMoreNavigation || pageMobileIndex === 4 ? ' mobile-nav-item--active' : ''}`}
+            onClick={() => setShowMoreNavigation((isOpen) => !isOpen)}
+            type="button"
+          >
+            <Ellipsis aria-hidden="true" className="nav-icon" size={21} />
+          </button>
+          <NavLink
+            aria-label="Configurações"
+            className={({ isActive }) =>
+              `mobile-nav-item mobile-nav-settings${isActive ? ' mobile-nav-item--active' : ''}`
+            }
+            to={mobileSettingsNavigation.to}
+          >
+            <span className="mobile-nav-avatar">
+              {avatarUrl ? (
+                <img alt="" src={avatarUrl} />
+              ) : initials ? (
+                <span aria-hidden="true">{initials}</span>
+              ) : (
+                <UserRound aria-hidden="true" size={20} />
+              )}
+            </span>
+          </NavLink>
+        </div>
+        {showMoreNavigation && (
+          <>
+            <button
+              aria-label="Fechar menu Mais"
+              className="mobile-nav-dismiss"
+              onClick={() => setShowMoreNavigation(false)}
+              type="button"
+            />
+            <div className="mobile-nav-more-menu">
+              {secondaryMobileNavigation.map((item) => (
+                <NavigationLink
+                  item={item}
+                  key={item.to}
+                  onNavigate={() => setShowMoreNavigation(false)}
+                />
+              ))}
+              <button
+                className="mobile-nav-more-menu__logout"
+                disabled={isSigningOut}
+                onClick={() => {
+                  setShowMoreNavigation(false)
+                  void handleSignOut()
+                }}
+                type="button"
+              >
+                <LogOut aria-hidden="true" size={18} />
+                {isSigningOut ? 'Saindo…' : 'Sair'}
+              </button>
+            </div>
+          </>
+        )}
       </nav>
     </div>
   )

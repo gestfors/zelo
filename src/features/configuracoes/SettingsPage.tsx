@@ -48,6 +48,7 @@ import { useAuth } from '@/features/auth/AuthContext'
 import { downloadUserDataBackup, getUserDataBackup } from './export-data'
 import { InviteUserSettings } from './InviteUserSettings'
 import { PasswordChangeSettings } from './PasswordChangeSettings'
+import { ProfileSettings } from '@/features/perfil/ProfileSettings'
 
 const whatsAppPreview = {
   paciente: 'Exemplo de paciente',
@@ -600,6 +601,19 @@ export function SettingsPage() {
         <h1>Configurações</h1>
         <p>Preferências do aplicativo e dados da sua família.</p>
       </header>
+
+      <section
+        aria-labelledby="settings-profile-heading"
+        className="settings-page__group"
+      >
+        <h2
+          className="settings-page__section-title"
+          id="settings-profile-heading"
+        >
+          Perfil
+        </h2>
+        <ProfileSettings />
+      </section>
 
       <section
         aria-labelledby="settings-account-heading"
