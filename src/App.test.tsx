@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App'
@@ -23,12 +24,14 @@ function CurrentPath() {
 
 function renderApp(initialPath: string, auth: AuthContextValue) {
   return render(
-    <AuthContext.Provider value={auth}>
-      <MemoryRouter initialEntries={[initialPath]}>
-        <App />
-        <CurrentPath />
-      </MemoryRouter>
-    </AuthContext.Provider>,
+    <QueryClientProvider client={new QueryClient()}>
+      <AuthContext.Provider value={auth}>
+        <MemoryRouter initialEntries={[initialPath]}>
+          <App />
+          <CurrentPath />
+        </MemoryRouter>
+      </AuthContext.Provider>
+    </QueryClientProvider>,
   )
 }
 
@@ -44,10 +47,12 @@ describe('App routes and authentication', () => {
     ).toBeInTheDocument()
   })
 
-  it('renders the requested placeholder for an authenticated user', () => {
+  it('renders the PDF parameter placeholder for an authenticated user', () => {
     renderApp('/pdf', authenticated)
 
-    expect(screen.getByRole('heading', { name: 'PDF' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'PDF do mês' }),
+    ).toBeInTheDocument()
     expect(
       screen.getAllByRole('navigation', { name: 'Navegação principal' }),
     ).toHaveLength(2)

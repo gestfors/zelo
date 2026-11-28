@@ -1,10 +1,413 @@
-// Replace this empty schema with Supabase-generated types for the Zelo project.
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: '17.1'
+  }
   public: {
-    Tables: { [_ in never]: never }
-    Views: { [_ in never]: never }
-    Functions: { [_ in never]: never }
-    Enums: { [_ in never]: never }
-    CompositeTypes: { [_ in never]: never }
+    Tables: {
+      anexos: {
+        Row: {
+          created_at: string
+          id: string
+          mime_type: string | null
+          nome_original: string
+          referencia_id: string
+          storage_path: string
+          tamanho: number | null
+          tipo: Database['public']['Enums']['tipo_evento']
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          mime_type?: string | null
+          nome_original: string
+          referencia_id: string
+          storage_path: string
+          tamanho?: number | null
+          tipo: Database['public']['Enums']['tipo_evento']
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          mime_type?: string | null
+          nome_original?: string
+          referencia_id?: string
+          storage_path?: string
+          tamanho?: number | null
+          tipo?: Database['public']['Enums']['tipo_evento']
+          user_id?: string
+        }
+        Relationships: []
+      }
+      configuracoes: {
+        Row: {
+          horario_lembrete: string
+          notificacoes_ativas: boolean
+          template_whatsapp: string | null
+          user_id: string
+        }
+        Insert: {
+          horario_lembrete?: string
+          notificacoes_ativas?: boolean
+          template_whatsapp?: string | null
+          user_id?: string
+        }
+        Update: {
+          horario_lembrete?: string
+          notificacoes_ativas?: boolean
+          template_whatsapp?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      consultas: {
+        Row: {
+          created_at: string
+          data_hora: string
+          especialidade: string | null
+          id: string
+          lembrete_app: Database['public']['Enums']['lembrete_app_pref']
+          local: string | null
+          medicamentos: string | null
+          medico: string
+          paciente_id: string
+          proxima_consulta_sugerida: string | null
+          recomendacoes: string | null
+          status: Database['public']['Enums']['status_consulta']
+          user_id: string
+          whatsapp_enviado_em: string | null
+        }
+        Insert: {
+          created_at?: string
+          data_hora: string
+          especialidade?: string | null
+          id?: string
+          lembrete_app?: Database['public']['Enums']['lembrete_app_pref']
+          local?: string | null
+          medicamentos?: string | null
+          medico: string
+          paciente_id: string
+          proxima_consulta_sugerida?: string | null
+          recomendacoes?: string | null
+          status?: Database['public']['Enums']['status_consulta']
+          user_id?: string
+          whatsapp_enviado_em?: string | null
+        }
+        Update: {
+          created_at?: string
+          data_hora?: string
+          especialidade?: string | null
+          id?: string
+          lembrete_app?: Database['public']['Enums']['lembrete_app_pref']
+          local?: string | null
+          medicamentos?: string | null
+          medico?: string
+          paciente_id?: string
+          proxima_consulta_sugerida?: string | null
+          recomendacoes?: string | null
+          status?: Database['public']['Enums']['status_consulta']
+          user_id?: string
+          whatsapp_enviado_em?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'consultas_paciente_id_fkey'
+            columns: ['paciente_id']
+            isOneToOne: false
+            referencedRelation: 'pacientes'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      exames: {
+        Row: {
+          created_at: string
+          data_hora: string
+          id: string
+          laudo: string | null
+          lembrete_app: Database['public']['Enums']['lembrete_app_pref']
+          local: string | null
+          medico_solicitante: string | null
+          nome_exame: string
+          paciente_id: string
+          preparo: string | null
+          status: Database['public']['Enums']['status_exame']
+          user_id: string
+          whatsapp_enviado_em: string | null
+        }
+        Insert: {
+          created_at?: string
+          data_hora: string
+          id?: string
+          laudo?: string | null
+          lembrete_app?: Database['public']['Enums']['lembrete_app_pref']
+          local?: string | null
+          medico_solicitante?: string | null
+          nome_exame: string
+          paciente_id: string
+          preparo?: string | null
+          status?: Database['public']['Enums']['status_exame']
+          user_id?: string
+          whatsapp_enviado_em?: string | null
+        }
+        Update: {
+          created_at?: string
+          data_hora?: string
+          id?: string
+          laudo?: string | null
+          lembrete_app?: Database['public']['Enums']['lembrete_app_pref']
+          local?: string | null
+          medico_solicitante?: string | null
+          nome_exame?: string
+          paciente_id?: string
+          preparo?: string | null
+          status?: Database['public']['Enums']['status_exame']
+          user_id?: string
+          whatsapp_enviado_em?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'exames_paciente_id_fkey'
+            columns: ['paciente_id']
+            isOneToOne: false
+            referencedRelation: 'pacientes'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      lembretes_dispensados: {
+        Row: {
+          dispensado_ate: string | null
+          evento_id: string
+          id: string
+          janela: Database['public']['Enums']['janela_lembrete']
+          lido_em: string | null
+          tipo_evento: Database['public']['Enums']['tipo_evento']
+          user_id: string
+        }
+        Insert: {
+          dispensado_ate?: string | null
+          evento_id: string
+          id?: string
+          janela: Database['public']['Enums']['janela_lembrete']
+          lido_em?: string | null
+          tipo_evento: Database['public']['Enums']['tipo_evento']
+          user_id?: string
+        }
+        Update: {
+          dispensado_ate?: string | null
+          evento_id?: string
+          id?: string
+          janela?: Database['public']['Enums']['janela_lembrete']
+          lido_em?: string | null
+          tipo_evento?: Database['public']['Enums']['tipo_evento']
+          user_id?: string
+        }
+        Relationships: []
+      }
+      pacientes: {
+        Row: {
+          ativo: boolean
+          convenio: string | null
+          cor: string
+          created_at: string
+          data_nascimento: string | null
+          id: string
+          nome: string
+          observacoes: string | null
+          telefone: string | null
+          user_id: string
+        }
+        Insert: {
+          ativo?: boolean
+          convenio?: string | null
+          cor?: string
+          created_at?: string
+          data_nascimento?: string | null
+          id?: string
+          nome: string
+          observacoes?: string | null
+          telefone?: string | null
+          user_id?: string
+        }
+        Update: {
+          ativo?: boolean
+          convenio?: string | null
+          cor?: string
+          created_at?: string
+          data_nascimento?: string | null
+          id?: string
+          nome?: string
+          observacoes?: string | null
+          telefone?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      [_ in never]: never
+    }
+    Enums: {
+      janela_lembrete: '7d' | '24h'
+      lembrete_app_pref: 'nenhum' | '7d' | '24h' | 'ambos'
+      status_consulta: 'agendado' | 'confirmado' | 'realizado' | 'cancelado'
+      status_exame:
+        | 'agendado'
+        | 'em_preparo'
+        | 'realizado'
+        | 'aguardando_resultado'
+        | 'resultado_disponivel'
+      tipo_evento: 'consulta' | 'exame'
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
   }
 }
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'public'>]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema['Tables'] &
+        DefaultSchema['Views'])
+    ? (DefaultSchema['Tables'] &
+        DefaultSchema['Views'])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    keyof DefaultSchema['Enums'] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
+    ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema['CompositeTypes']
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
+    ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      janela_lembrete: ['7d', '24h'],
+      lembrete_app_pref: ['nenhum', '7d', '24h', 'ambos'],
+      status_consulta: ['agendado', 'confirmado', 'realizado', 'cancelado'],
+      status_exame: [
+        'agendado',
+        'em_preparo',
+        'realizado',
+        'aguardando_resultado',
+        'resultado_disponivel',
+      ],
+      tipo_evento: ['consulta', 'exame'],
+    },
+  },
+} as const

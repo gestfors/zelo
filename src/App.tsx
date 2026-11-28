@@ -1,10 +1,25 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useParams } from 'react-router-dom'
 import { AppShell } from './app/AppShell'
 import { EmptyPage } from './app/EmptyPage'
 import { HomePage } from './app/HomePage'
+import { EventDetailPage } from './features/consultas-exames/EventDetailPage'
+import { EventListPage } from './features/consultas-exames/EventListPage'
 import { DesignShowcase } from './features/design-system/DesignShowcase'
+import { CalendarPage } from './features/calendario/CalendarPage'
+import { PdfPlaceholderPage } from './features/pdf/PdfPlaceholderPage'
 import { LoginPage } from './features/auth/LoginPage'
 import { GuestRoute, ProtectedRoute } from './features/auth/ProtectedRoute'
+import { PacientesPage } from './features/pacientes/PacientesPage'
+
+function ConsultationDetailRoute() {
+  const { eventId = '' } = useParams()
+  return <EventDetailPage eventId={eventId} kind="consulta" />
+}
+
+function ExamDetailRoute() {
+  const { eventId = '' } = useParams()
+  return <EventDetailPage eventId={eventId} kind="exame" />
+}
 
 function App() {
   return (
@@ -15,51 +30,16 @@ function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
           <Route index element={<HomePage />} />
+          <Route path="consultas" element={<EventListPage kind="consulta" />} />
           <Route
-            path="consultas"
-            element={
-              <EmptyPage
-                title="Consultas"
-                description="As consultas aparecerão aqui quando esta área estiver disponível."
-              />
-            }
+            path="consultas/:eventId"
+            element={<ConsultationDetailRoute />}
           />
-          <Route
-            path="exames"
-            element={
-              <EmptyPage
-                title="Exames"
-                description="Os exames aparecerão aqui quando esta área estiver disponível."
-              />
-            }
-          />
-          <Route
-            path="calendario"
-            element={
-              <EmptyPage
-                title="Calendário"
-                description="A agenda da família aparecerá aqui quando esta área estiver disponível."
-              />
-            }
-          />
-          <Route
-            path="pacientes"
-            element={
-              <EmptyPage
-                title="Pacientes"
-                description="Ainda não há pacientes cadastrados."
-              />
-            }
-          />
-          <Route
-            path="pdf"
-            element={
-              <EmptyPage
-                title="PDF"
-                description="A geração de PDFs será disponibilizada em uma próxima etapa."
-              />
-            }
-          />
+          <Route path="exames" element={<EventListPage kind="exame" />} />
+          <Route path="exames/:eventId" element={<ExamDetailRoute />} />
+          <Route path="calendario" element={<CalendarPage />} />
+          <Route path="pacientes" element={<PacientesPage />} />
+          <Route path="pdf" element={<PdfPlaceholderPage />} />
           <Route
             path="configuracoes"
             element={

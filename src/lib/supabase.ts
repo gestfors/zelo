@@ -14,3 +14,11 @@ export const isSupabaseConfigured = configuration !== null
 export const supabase: SupabaseClient<Database> | null = configuration
   ? createClient<Database>(configuration.url, configuration.anonKey)
   : null
+
+export function getSupabaseClient(): SupabaseClient<Database> {
+  if (!supabase) {
+    throw new Error('O Supabase não está configurado neste ambiente.')
+  }
+
+  return supabase
+}
