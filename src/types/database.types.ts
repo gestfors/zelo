@@ -52,18 +52,24 @@ export type Database = {
       }
       configuracoes: {
         Row: {
+          email_destino: string | null
+          email_lembretes_ativo: boolean
           horario_lembrete: string
           notificacoes_ativas: boolean
           template_whatsapp: string | null
           user_id: string
         }
         Insert: {
+          email_destino?: string | null
+          email_lembretes_ativo?: boolean
           horario_lembrete?: string
           notificacoes_ativas?: boolean
           template_whatsapp?: string | null
           user_id?: string
         }
         Update: {
+          email_destino?: string | null
+          email_lembretes_ativo?: boolean
           horario_lembrete?: string
           notificacoes_ativas?: boolean
           template_whatsapp?: string | null
@@ -185,6 +191,36 @@ export type Database = {
             referencedColumns: ['id']
           },
         ]
+      }
+      lembretes_email_enviados: {
+        Row: {
+          data_hora_evento: string
+          enviado_em: string
+          evento_id: string
+          id: string
+          janela: Database['public']['Enums']['janela_lembrete']
+          tipo_evento: Database['public']['Enums']['tipo_evento']
+          user_id: string
+        }
+        Insert: {
+          data_hora_evento: string
+          enviado_em?: string
+          evento_id: string
+          id?: string
+          janela: Database['public']['Enums']['janela_lembrete']
+          tipo_evento: Database['public']['Enums']['tipo_evento']
+          user_id: string
+        }
+        Update: {
+          data_hora_evento?: string
+          enviado_em?: string
+          evento_id?: string
+          id?: string
+          janela?: Database['public']['Enums']['janela_lembrete']
+          tipo_evento?: Database['public']['Enums']['tipo_evento']
+          user_id?: string
+        }
+        Relationships: []
       }
       lembretes_dispensados: {
         Row: {

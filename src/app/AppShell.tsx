@@ -15,6 +15,8 @@ import { Link, NavLink, Outlet } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/AuthContext'
+import { ReminderBell } from '@/features/lembretes/ReminderBell'
+import { ReminderNotificationRuntime } from '@/features/lembretes/ReminderNotificationRuntime'
 
 interface NavigationItem {
   to: string
@@ -116,6 +118,7 @@ export function AppShell() {
             <p className="topbar-copy">Cuidados da família</p>
           </div>
           <div className="topbar-actions">
+            <ReminderBell />
             <NavLink aria-label="PDF" className="topbar-mobile-link" to="/pdf">
               <FileText aria-hidden="true" size={19} />
               <span className="sr-only">PDF</span>
@@ -147,6 +150,8 @@ export function AppShell() {
           <Outlet />
         </main>
       </div>
+
+      <ReminderNotificationRuntime />
 
       <nav aria-label="Navegação principal" className="mobile-nav">
         {mobileNavigation.map((item) => (

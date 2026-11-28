@@ -14,6 +14,9 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['zelo-icon.svg'],
+      workbox: {
+        globIgnores: ['**/react-pdf.browser-*.js'],
+      },
       manifest: {
         name: 'Zelo',
         short_name: 'Zelo',

@@ -2132,3 +2132,633 @@ a {
     row-gap: 0.75rem;
   }
 }
+
+.pdf-monthly-page {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.pdf-monthly-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 1rem;
+}
+
+.pdf-monthly-preview {
+  display: grid;
+  gap: 1rem;
+}
+
+.pdf-monthly-preview__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.pdf-monthly-preview__header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.pdf-monthly-preview__header p {
+  margin: 0.3rem 0 0;
+  color: var(--muted-foreground);
+  text-transform: capitalize;
+}
+
+.pdf-monthly-preview__header > span {
+  flex: 0 0 auto;
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pdf-monthly-preview__group-note {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.pdf-monthly-preview__groups {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.pdf-preview-group {
+  min-width: 0;
+}
+
+.pdf-preview-group h3 {
+  margin: 0 0 0.65rem;
+  font-size: 0.95rem;
+}
+
+.pdf-preview-table-wrap {
+  overflow-x: auto;
+}
+
+.pdf-preview-table {
+  width: 100%;
+  min-width: 62rem;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.pdf-preview-table th,
+.pdf-preview-table td {
+  padding: 0.65rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.pdf-preview-table th {
+  background: var(--secondary);
+  color: var(--foreground);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.pdf-preview-table td {
+  font-size: 0.8rem;
+}
+
+.pdf-preview-table td:first-child,
+.pdf-preview-table td:nth-child(2) {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pdf-preview-table td:nth-child(4) a {
+  color: var(--foreground);
+  font-weight: 650;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+.pdf-preview-mobile-list,
+.pdf-preview-mobile-row {
+  display: none;
+}
+
+.pdf-monthly-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.pdf-monthly-actions > a {
+  text-decoration: none;
+}
+
+.pdf-monthly-whatsapp-note {
+  margin: -0.75rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.pdf-preview-mobile-row__title {
+  color: var(--foreground);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+.pdf-preview-mobile-row dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem 1rem;
+  margin: 0.65rem 0 0;
+}
+
+.pdf-preview-mobile-row dl > div {
+  min-width: 0;
+}
+
+.pdf-preview-mobile-row dt {
+  color: var(--muted-foreground);
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
+.pdf-preview-mobile-row dd {
+  overflow-wrap: anywhere;
+  margin: 0.15rem 0 0;
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 900px) {
+  .pdf-preview-table-wrap {
+    display: none;
+  }
+
+  .pdf-preview-mobile-list {
+    display: grid;
+    gap: 0.7rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pdf-preview-mobile-row {
+    display: block;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 620px) {
+  .pdf-monthly-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pdf-monthly-preview__header {
+    flex-direction: column;
+  }
+
+  .pdf-monthly-actions {
+    display: grid;
+  }
+
+  .pdf-monthly-actions > .ui-button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .pdf-preview-mobile-row dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.topbar-reminders-link {
+  position: relative;
+}
+
+.reminder-bell-count {
+  position: absolute;
+  top: 0.1rem;
+  right: 0.15rem;
+  display: grid;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  place-items: center;
+  padding-inline: 0.2rem;
+  border: 2px solid var(--background);
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.62rem;
+  font-weight: 750;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-reminder-panel {
+  gap: 0.75rem;
+}
+
+.reminder-preview-list,
+.reminder-list,
+.reminder-history-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reminder-preview-list {
+  display: grid;
+}
+
+.reminder-preview + .reminder-preview,
+.reminder-item + .reminder-item,
+.reminder-history-item + .reminder-history-item {
+  border-top: 1px solid var(--border);
+}
+
+.reminder-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.75rem 0.25rem;
+}
+
+.reminder-preview__link,
+.reminder-history-item__link {
+  display: grid;
+  min-width: 0;
+  gap: 0.15rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.reminder-preview__link:hover .reminder-preview__title,
+.reminder-history-item__link:hover .reminder-history-item__title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+.reminder-preview__title,
+.reminder-item__title,
+.reminder-history-item__title {
+  overflow-wrap: anywhere;
+  color: var(--foreground);
+  font-weight: 700;
+}
+
+.reminder-preview__details,
+.reminder-item__details,
+.reminder-item__date,
+.reminder-history-item__details,
+.reminder-history-item__read {
+  color: var(--muted-foreground);
+  font-size: 0.82rem;
+}
+
+.reminder-preview__details,
+.reminder-item__date,
+.reminder-history-item__read {
+  font-variant-numeric: tabular-nums;
+}
+
+.reminder-window-label {
+  flex: 0 0 auto;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.reminder-view-all {
+  width: fit-content;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration-thickness: 1px;
+}
+
+.reminder-page,
+.settings-page {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.reminder-page .page-heading,
+.settings-page .page-heading {
+  margin-bottom: 0;
+}
+
+.reminder-explanation {
+  background: var(--secondary);
+  box-shadow: none;
+}
+
+.reminder-explanation p {
+  max-width: 75ch;
+  margin: 0;
+  color: var(--foreground);
+  font-size: 0.9rem;
+}
+
+.reminder-section {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.reminder-section__header,
+.settings-section__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.reminder-section__header h2,
+.settings-section__header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.reminder-section__header p,
+.settings-section__header p {
+  max-width: 65ch;
+  margin: 0.25rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.reminder-list-card,
+.reminder-history-card {
+  padding-block: 0.25rem;
+}
+
+.reminder-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1rem 0.15rem;
+}
+
+.reminder-item__main {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.reminder-item__heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.reminder-item__title {
+  font-size: 1rem;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+}
+
+.reminder-item__details,
+.reminder-item__date {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.reminder-item__preparation {
+  max-width: 70ch;
+  margin: 0.25rem 0 0;
+  padding: 0.65rem 0.8rem;
+  border-radius: 0.5rem;
+  background: var(--secondary);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.reminder-item__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+.reminder-history-list {
+  display: grid;
+}
+
+.reminder-history-item {
+  padding: 0.85rem 0.15rem;
+}
+
+.reminder-history-item__link {
+  gap: 0.18rem;
+}
+
+.reminder-history-item__read {
+  margin-top: 0.12rem;
+}
+
+.settings-page__section-title {
+  margin: -0.75rem 0 -0.75rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.notification-settings,
+.email-reminder-settings {
+  display: grid;
+  gap: 1rem;
+}
+
+.notification-settings__heading {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.notification-settings__icon {
+  display: grid;
+  width: 2.8rem;
+  height: 2.8rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 0.8rem;
+  background: var(--secondary);
+  color: var(--foreground);
+}
+
+.notification-settings__heading h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.notification-settings__heading p {
+  margin: 0.2rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+}
+
+.notification-settings__heading strong {
+  color: var(--foreground);
+}
+
+.notification-settings__copy {
+  display: grid;
+  gap: 0.65rem;
+  max-width: 75ch;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.notification-settings__copy p {
+  margin: 0;
+}
+
+.notification-settings__notice {
+  color: var(--foreground);
+  font-weight: 650;
+}
+
+.notification-settings__privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  color: var(--success-foreground);
+}
+
+.notification-settings__privacy svg {
+  flex: 0 0 auto;
+  margin-top: 0.15rem;
+  color: var(--success);
+}
+
+.notification-settings__status {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.notification-settings__skeleton {
+  min-height: 3rem;
+}
+
+.email-reminder-settings__note {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+}
+
+.email-reminder-form {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+}
+
+.email-reminder-toggle {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--foreground);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.email-reminder-toggle input {
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.email-reminder-fields {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.sent-email-history {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.sent-email-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.sent-email-table {
+  width: 100%;
+  min-width: 34rem;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.sent-email-table th,
+.sent-email-table td {
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.sent-email-table th {
+  background: var(--secondary);
+  color: var(--foreground);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.sent-email-table td {
+  color: var(--foreground);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sent-email-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+@media (max-width: 700px) {
+  .reminder-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .reminder-item__actions {
+    justify-content: flex-start;
+  }
+
+  .email-reminder-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 500px) {
+  .reminder-preview {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .reminder-section__header {
+    align-items: center;
+  }
+
+  .reminder-item__actions > .ui-button {
+    flex: 1 1 auto;
+  }
+}

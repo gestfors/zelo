@@ -74,11 +74,15 @@ Os estados usados pela interface respeitam os enums reais:
 - `tipo_evento`: `consulta`, `exame`
 - `janela_lembrete`: `7d`, `24h`
 
-As seis tabelas públicas consultadas têm RLS ativo e políticas limitadas ao
-usuário autenticado. O bucket `anexos` é privado, aceita PDF, JPEG, PNG, WebP e
-HEIC e está configurado com limite de 10 MiB por arquivo. As policies do
-Storage também limitam os objetos à pasta do usuário. Nenhum schema, policy ou
-bucket foi alterado nesta etapa.
+As tabelas públicas consultadas têm RLS ativo e políticas limitadas ao usuário
+autenticado. O schema de lembretes por e-mail acrescenta
+`configuracoes.email_lembretes_ativo`, `configuracoes.email_destino` e
+`lembretes_email_enviados`; a migration documental correspondente está em
+`supabase/migrations/20261128020000_email_reminders.sql`. Ela não é executada
+pelo front-end nem foi aplicada remotamente por este trabalho. O bucket
+`anexos` é privado, aceita PDF, JPEG, PNG, WebP e HEIC e está configurado com
+limite de 10 MiB por arquivo. As policies do Storage também limitam os objetos
+à pasta do usuário.
 
 Para atualizar os tipos após uma migration aprovada, gere-os manualmente e
 revise o diff:
@@ -117,11 +121,138 @@ brasileiro com DDD e normalizado para dígitos com o código `55`.
   preenchido e não afirma que falta um arquivo de resultado.
 - O calendário apresenta mês em pt-BR, usa as cores dos pacientes e troca a
   grade por uma agenda em telas pequenas. Os links para PDF passam mês e
-  paciente selecionados; a geração do documento permanece para uma próxima
-  etapa.
-- As seções de lembretes do app e de mensagens para WhatsApp permanecem como
-  espaços reservados.
+  paciente selecionados.
+- As mensagens para WhatsApp permanecem como espaço reservado; a tela PDF da
+  etapa seguinte fornece compartilhamento manual por link.
 - Não houve alteração de schema, políticas ou dados no Supabase nesta etapa.
+
+## Etapa 4
+
+- A tela PDF mensal filtra por mês, ano e paciente, com prévia HTML responsiva
+  dos eventos; sem seleção de paciente, agrupa por paciente e ordena cada
+  grupo cronologicamente.
+- A exportação A4 paisagem é gerada localmente no navegador usando
+  `@react-pdf/renderer`, carregado sob demanda. O arquivo não inclui outros
+  dados de saúde além dos campos listados na prévia. O chunk grande do
+  renderer também fica fora do precache do PWA, sendo baixado só quando o PDF
+  é solicitado; gerar PDFs offline pode não estar disponível até que a rede
+  esteja acessível.
+- O atalho de WhatsApp abre somente uma mensagem textual genérica. O PDF não é
+  anexado automaticamente; deve ser baixado e anexado manualmente.
+
+## Etapa 5 — lembretes
+
+- Lembretes no app usam janelas de 7 dias e 24 horas. Com a preferência
+  `ambos`, a janela de 7 dias termina quando começa a de 24 horas. Lembretes
+  lidos e adiados são persistidos em `lembretes_dispensados`; adiar suspende o
+  aviso por uma hora sem alterar o evento.
+- A migration
+  `supabase/migrations/20261128021000_reminder_state_permissions.sql` documenta
+  os grants e policies RLS de leitura/inserção/atualização necessários para as
+  ações de lembrete. Revise as policies existentes no Supabase antes de
+  aplicá-la manualmente; ela não foi aplicada remotamente.
+- Notificações do navegador exigem permissão explícita e são avaliadas somente
+  com o app aberto. O conteúdo é genérico. Se o navegador não permitir
+  persistência local, a deduplicação vale apenas enquanto a aba estiver aberta.
+  Não há Web Push e notificações com o app fechado não são garantidas.
+- E-mails são enviados por uma Edge Function Supabase chamada por pg_cron. O
+  conteúdo inclui apenas tipo, paciente, data e hora; a tela de histórico mostra
+  somente tipo e datas. O disparo depende do Supabase e do SMTP estarem ativos.
+
+### Ativar lembretes por e-mail no Supabase
+
+Execute estas etapas manualmente no projeto Supabase. Confira antes se as
+colunas e a tabela da migration já existem; não reaplique DDL em um schema que
+já as tenha. A aplicação não executa migrations nem configura cron
+automaticamente.
+
+1. No Dashboard do Supabase, habilite as extensões `pg_cron` e `pg_net`
+   (ou execute no SQL Editor, se ainda não estiverem habilitadas):
+
+   ```sql
+   create extension if not exists pg_cron with schema pg_catalog;
+   create extension if not exists pg_net with schema extensions;
+   ```
+
+2. Crie no Vault os segredos usados pelo agendamento: URL do projeto e o mesmo
+   valor aleatório forte que será usado como `CRON_SECRET` da função. Faça isso
+   diretamente no SQL Editor e não salve os valores em arquivos ou no
+   repositório:
+
+   ```sql
+   select vault.create_secret(
+     'https://<project-ref>.supabase.co',
+     'zelo_project_url'
+   );
+   select vault.create_secret(
+     '<valor-aleatorio-forte>',
+     'zelo_cron_secret'
+   );
+   ```
+
+3. Configure os secrets de runtime da Edge Function pelo Supabase CLI; substitua
+   os valores localmente e nunca os coloque no `.env` do Vite:
+
+   ```sh
+   supabase secrets set \
+     SMTP_HOST=<servidor-smtp> \
+     SMTP_PORT=465 \
+     SMTP_USER=<usuario-smtp> \
+     SMTP_PASS=<senha-smtp> \
+     SMTP_FROM=<remetente> \
+     APP_URL=https://<url-do-zelo> \
+     CRON_SECRET=<mesmo-valor-aleatorio-do-vault>
+   ```
+
+   O SMTP deve usar a porta **465** com TLS. `SUPABASE_URL` e
+   `SUPABASE_SERVICE_ROLE_KEY` são disponibilizadas pelo ambiente da função;
+   a `service_role` permanece somente no runtime da Edge Function.
+
+4. Implante a função. Como ela valida `x-cron-secret` no próprio handler, a
+   verificação JWT da plataforma precisa ser desativada para esta função:
+
+   ```sh
+   supabase functions deploy enviar-lembretes-email --no-verify-jwt
+   ```
+
+5. Agende a execução horária pelo SQL Editor. O horário mínimo de cada conta é
+   verificado pela função, no fuso de São Paulo; com frequência horária, o
+   envio pode acontecer até cerca de uma hora depois desse horário:
+
+   ```sql
+   select cron.schedule(
+     'zelo-lembretes-email',
+     '0 * * * *',
+     $$
+       select net.http_post(
+         url := (
+           select decrypted_secret
+           from vault.decrypted_secrets
+           where name = 'zelo_project_url'
+           limit 1
+         ) || '/functions/v1/enviar-lembretes-email',
+         headers := jsonb_build_object(
+           'Content-Type', 'application/json',
+           'x-cron-secret', (
+             select decrypted_secret
+             from vault.decrypted_secrets
+             where name = 'zelo_cron_secret'
+             limit 1
+           )
+         ),
+         body := '{}'::jsonb
+       );
+     $$
+   );
+   ```
+
+   Para revisar ou remover o agendamento, consulte `cron.job` e use
+   `cron.unschedule(jobid)` com o `jobid` correspondente. Não inclua o valor do
+   segredo em logs, mensagens ou no código do cliente.
+
+6. Teste manualmente invocando a função com `x-cron-secret` autorizado e
+   confira o recebimento no endereço configurado. O envio SMTP real não foi
+   testado neste ambiente, que não possui acesso às credenciais do serviço.
 
 ## Erros 403 ao carregar dados
 

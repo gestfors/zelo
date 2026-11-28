@@ -29,7 +29,8 @@ Antes de instalar bibliotecas, verifique se já existe uma dependência que reso
 - Não usar SSR, servidor próprio, funções pagas ou serviços pagos.
 - O banco e o armazenamento ficam no Supabase. O uso gratuito depende dos limites e termos vigentes do Supabase.
 - WhatsApp somente por link manual wa.me, com mensagem preenchida; não usar API do WhatsApp.
-- Não usar cron, Edge Functions ou backend próprio.
+- Não usar cron, Edge Functions ou backend próprio, exceto a função Supabase
+  descrita em “Edge Functions e lembretes”.
 - Lembretes devem ser calculados pelo front-end quando o app estiver aberto. Não prometer lembretes confiáveis com o app fechado.
 - PDF gerado localmente no navegador.
 - Nunca incluir a chave service_role no front-end. Usar somente VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY; a proteção dos dados depende de RLS correto.
@@ -58,6 +59,13 @@ O bucket "anexos" é privado. Caminho esperado: {user_id}/{tipo}/{id}/arquivo.
 - Notificações do navegador devem usar texto genérico, sem nome, diagnóstico, exame ou outra informação médica.
 - Não armazenar credenciais ou dados secretos no repositório.
 - Não exibir informações de saúde em notificações de lock screen.
+
+## Edge Functions e lembretes
+- Backend próprio não é permitido, com UMA exceção: uma Edge Function do Supabase (supabase/functions/enviar-lembretes-email) chamada por pg_cron, usada somente para enviar e-mails de lembrete via SMTP da Hostinger. Dentro dos limites gratuitos do Supabase.
+- Credenciais SMTP, CRON_SECRET e service_role existem SOMENTE como secrets da Edge Function/Vault; jamais no front-end, no repositório ou no .env do app.
+- Lembretes no app e notificações do navegador são calculados no front-end com o app aberto. O e-mail é o único canal que funciona com o app fechado, via cron do Supabase.
+- E-mails de lembrete contêm apenas tipo, paciente, data e hora, sem dados clínicos, preparo ou local.
+- Tabelas adicionais: lembretes_email_enviados (controle de duplicidade, escrita só pela Edge Function). configuracoes ganhou email_lembretes_ativo e email_destino.
 
 ## Regras de datas e lembretes
 - Consultas e exames usam data_hora timestamptz no banco.

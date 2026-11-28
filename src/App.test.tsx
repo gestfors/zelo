@@ -47,15 +47,48 @@ describe('App routes and authentication', () => {
     ).toBeInTheDocument()
   })
 
-  it('renders the PDF parameter placeholder for an authenticated user', () => {
+  it('renders the monthly PDF selectors for an authenticated user', () => {
     renderApp('/pdf', authenticated)
 
     expect(
-      screen.getByRole('heading', { name: 'PDF do mês' }),
+      screen.getByRole('heading', { name: 'PDF mensal' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Mês' })).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Ano' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('combobox', { name: 'Paciente' }),
     ).toBeInTheDocument()
     expect(
       screen.getAllByRole('navigation', { name: 'Navegação principal' }),
     ).toHaveLength(2)
+  })
+
+  it('renders the reminder center and reminder settings routes', () => {
+    const reminders = renderApp('/lembretes', authenticated)
+
+    expect(
+      screen.getByRole('heading', { name: 'Lembretes' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Ativos' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'Histórico' }),
+    ).toBeInTheDocument()
+
+    reminders.unmount()
+    renderApp('/configuracoes', authenticated)
+
+    expect(
+      screen.getByRole('heading', { name: 'Configurações' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'Notificações do navegador' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'Lembretes por e-mail' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'E-mails enviados' }),
+    ).toBeInTheDocument()
   })
 
   it('does not expose public account registration', () => {

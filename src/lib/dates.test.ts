@@ -3,6 +3,8 @@ import {
   formatLocalMonth,
   formatDateTime,
   formatDateWithWeekday,
+  formatDateWithWeekdayShort,
+  formatLocalTime,
   getLocalMonthRange,
   getMonthGridDates,
   localDateTimeToIso,
@@ -53,5 +55,7 @@ describe('São Paulo date and time helpers', () => {
     expect(formatDateTime('2026-03-01T03:00:00.000Z')).toContain('1 de mar.')
     expect(formatDateWithWeekday('2026-03-01')).toContain('domingo')
     expect(formatDateWithWeekday('2026-03-01')).toContain('1 de março de 2026')
+    expect(formatDateWithWeekdayShort('2026-03-01')).toContain('01/03/2026')
+    expect(formatLocalTime('2026-03-01T03:00:00.000Z')).toBe('00:00')
   })
 })

@@ -120,6 +120,8 @@ function ConsultationFormDialog({
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['events', 'consulta'] }),
         queryClient.invalidateQueries({ queryKey: ['event', 'consulta'] }),
+        queryClient.invalidateQueries({ queryKey: ['reminders'] }),
+        queryClient.invalidateQueries({ queryKey: ['reminder-history'] }),
       ])
       if (result.remindersInvalidated) {
         toast.success(event ? 'Consulta atualizada.' : 'Consulta cadastrada.')
@@ -288,6 +290,8 @@ function ExamFormDialog({
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['events', 'exame'] }),
         queryClient.invalidateQueries({ queryKey: ['event', 'exame'] }),
+        queryClient.invalidateQueries({ queryKey: ['reminders'] }),
+        queryClient.invalidateQueries({ queryKey: ['reminder-history'] }),
       ])
       if (result.remindersInvalidated) {
         toast.success(event ? 'Exame atualizado.' : 'Exame cadastrado.')

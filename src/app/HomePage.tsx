@@ -23,6 +23,7 @@ import {
   type DashboardEvent,
 } from '@/features/dashboard/model'
 import { useDashboard } from '@/features/dashboard/hooks'
+import { ReminderDashboardSection } from '@/features/lembretes/ReminderDashboardSection'
 import { formatDateTime, formatLocalMonth, getLocalMonth } from '@/lib/dates'
 
 function DashboardEventLink({
@@ -157,19 +158,6 @@ export function HomePage() {
   )
   const dashboard = dashboardQuery.data
   const summary = getDashboardSummary(dashboard?.monthEvents ?? [])
-  const reminderSections = [
-    {
-      title: 'Lembretes',
-      description:
-        'Os lembretes do app serão organizados aqui em uma próxima etapa.',
-    },
-    {
-      title: 'Lembretes para enviar no WhatsApp',
-      description:
-        'Esta área ficará disponível quando o fluxo manual de WhatsApp for implementado.',
-    },
-  ]
-
   return (
     <section className="dashboard-page">
       <header className="page-heading data-page-heading">
@@ -221,6 +209,8 @@ export function HomePage() {
           </Button>
         </div>
       )}
+
+      <ReminderDashboardSection />
 
       {dashboardQuery.isSuccess && dashboard && (
         <>
@@ -318,12 +308,13 @@ export function HomePage() {
           </Card>
 
           <div className="dashboard-reminders">
-            {reminderSections.map((item) => (
-              <Card className="dashboard-placeholder" key={item.title}>
-                <h2>{item.title}</h2>
-                <p>{item.description}</p>
-              </Card>
-            ))}
+            <Card className="dashboard-placeholder">
+              <h2>Lembretes para enviar no WhatsApp</h2>
+              <p>
+                Esta área ficará disponível quando o fluxo manual de WhatsApp
+                for implementado.
+              </p>
+            </Card>
           </div>
         </>
       )}

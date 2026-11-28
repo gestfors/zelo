@@ -137,6 +137,8 @@ export function EventDetailPage({ eventId, kind }: EventDetailPageProps) {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['event', kind] }),
         queryClient.invalidateQueries({ queryKey: ['events', kind] }),
+        queryClient.invalidateQueries({ queryKey: ['reminders'] }),
+        queryClient.invalidateQueries({ queryKey: ['reminder-history'] }),
       ])
       if (result.remindersInvalidated) {
         toast.success('Status atualizado.')

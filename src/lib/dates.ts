@@ -215,6 +215,29 @@ export function formatDateWithWeekday(value: string) {
   }).format(new Date(Date.UTC(year, month - 1, day, 12)))
 }
 
+export function formatDateWithWeekdayShort(value: string) {
+  if (!isValidDateOnly(value)) return ''
+
+  const [year, month, day] = value.split('-').map(Number)
+  return new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'UTC',
+    weekday: 'short',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  }).format(new Date(Date.UTC(year, month - 1, day, 12)))
+}
+
+export function formatLocalTime(value: string) {
+  const parsed = parseISO(value)
+  if (!isValid(parsed)) return ''
+
+  return new Intl.DateTimeFormat('pt-BR', {
+    timeZone,
+    timeStyle: 'short',
+  }).format(parsed)
+}
+
 export function startOfLocalDate(date: string) {
   return localDateTimeToIso(`${date}T00:00`)
 }
