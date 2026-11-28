@@ -62,11 +62,38 @@ Webapp familiar para organizar consultas, exames e lembretes de saúde.
   `VITE_SUPABASE_ANON_KEY`. Essas variáveis ficam visíveis no bundle; nunca
   configure `service_role`, secrets de SMTP ou `CRON_SECRET` no app.
 
-## Usuário de acesso
+## Usuários e convites
 
-O app não oferece cadastro público. Crie o usuário familiar no painel do
-Supabase em **Authentication → Users → Add user**, definindo e-mail e senha.
-Use essa conta para entrar no Zelo.
+O cadastro é fechado por convite. Crie a primeira conta familiar em
+**Authentication → Users → Add user** e marque a conta inicial como
+administradora, definindo `{"zelo_role":"admin"}` em **User Metadata → App
+Metadata**. Somente contas com esse papel podem enviar convites em
+**Configurações → Conta e segurança**; a pessoa convidada define a senha no
+link recebido. O papel fica em `app_metadata`, que o usuário não pode alterar
+por conta própria, e também é validado no servidor pela Edge Function.
+Convites criam contas separadas: RLS mantém
+os dados de cada conta isolados e não compartilha pacientes, consultas, exames
+ou anexos da conta que enviou o convite.
+
+O envio usa a função Supabase `convidar-usuario`, implantada com verificação JWT
+ativa, e precisa dos secrets de runtime `APP_URL` e
+`SUPABASE_SERVICE_ROLE_KEY` fornecidos pelo Supabase. A chave administrativa é
+usada somente no runtime da função, nunca no navegador. A configuração de SMTP
+da Edge Function de lembretes não configura os e-mails de autenticação: defina
+um SMTP para Auth em **Authentication → SMTP Settings**. Em
+**Authentication → URL Configuration**, configure a URL pública do Zelo como
+Site URL e inclua `/convite/aceitar` na lista de Redirect URLs.
+
+Para publicar ou atualizar a função de convites, use o projeto Supabase do
+Zelo e mantenha a verificação JWT habilitada:
+
+```sh
+supabase functions deploy convidar-usuario --project-ref <project-ref>
+```
+
+Configure `APP_URL` em **Edge Functions → Secrets** com a origem pública do
+Zelo. Se o app estiver em uma subpasta, inclua o caminho nessa URL. Não use
+`--no-verify-jwt` nesta função.
 
 ## Desenvolvimento e qualidade
 

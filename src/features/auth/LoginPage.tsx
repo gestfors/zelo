@@ -118,7 +118,8 @@ export function LoginPage() {
         </form>
 
         <p className="auth-footnote">
-          Acesso privado da família. O cadastro é gerenciado no Supabase.
+          O acesso é somente por convite. Ao receber o seu, use o link do e-mail
+          para criar sua senha.
         </p>
       </section>
     </main>

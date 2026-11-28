@@ -37,7 +37,8 @@ são os beneficiários dos cuidados, não operadores diretos do app.
 - O app organiza pacientes, consultas, exames, anexos, configurações e lembretes.
 - A aplicação e o build são estáticos; hospedagem prevista na Hostinger.
 - Supabase fornece banco de dados, autenticação e armazenamento. O acesso aos dados deve respeitar RLS e o armazenamento privado.
-- Não usar servidor próprio, SSR, serviços pagos, cron, Edge Functions, backend próprio ou API do WhatsApp.
+- Não usar servidor próprio, SSR, serviços pagos ou backend próprio; as únicas funções de backend permitidas são as Edge Functions Supabase `enviar-lembretes-email` e `convidar-usuario`.
+- O cadastro é somente por convite de usuário com `app_metadata.zelo_role = admin`. A autorização é validada na interface e na Edge Function. A pessoa convidada cria uma conta separada e não herda nem compartilha dados da conta que enviou o convite.
 - WhatsApp é somente por link manual `wa.me` com mensagem preenchida.
 - Lembretes são calculados no front-end enquanto o app está aberto; não há garantia de disparo com o app fechado.
 - PDFs são gerados no navegador.

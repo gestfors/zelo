@@ -29,8 +29,8 @@ Antes de instalar bibliotecas, verifique se já existe uma dependência que reso
 - Não usar SSR, servidor próprio, funções pagas ou serviços pagos.
 - O banco e o armazenamento ficam no Supabase. O uso gratuito depende dos limites e termos vigentes do Supabase.
 - WhatsApp somente por link manual wa.me, com mensagem preenchida; não usar API do WhatsApp.
-- Não usar cron, Edge Functions ou backend próprio, exceto a função Supabase
-  descrita em “Edge Functions e lembretes”.
+- Não usar backend próprio. As únicas Edge Functions permitidas no Supabase são
+  `enviar-lembretes-email` (chamada por pg_cron) e `convidar-usuario` (convites Auth).
 - Lembretes devem ser calculados pelo front-end quando o app estiver aberto. Não prometer lembretes confiáveis com o app fechado.
 - PDF gerado localmente no navegador.
 - Nunca incluir a chave service_role no front-end. Usar somente VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY; a proteção dos dados depende de RLS correto.
@@ -38,7 +38,7 @@ Antes de instalar bibliotecas, verifique se já existe uma dependência que reso
 ## Supabase já criado
 As tabelas e o bucket privado "anexos" já foram criados no Supabase usando o SQL fornecido anteriormente. Antes de alterar o banco, confira o schema existente. Não recrie enums, tabelas, políticas ou bucket sem necessidade.
 Se for preciso ajustar o schema, crie uma nova migration SQL incremental em supabase/migrations/ e explique o motivo. Nunca substituir ou apagar dados existentes.
-O front-end não deve tentar aplicar migrations automaticamente.
+O front-end não deve tentar aplicar migrations automaticamente. Convites só podem ser enviados por usuários cujo `app_metadata.zelo_role` seja `admin`; essa autorização deve ser validada também no servidor. Nunca usar `user_metadata` para conceder papel administrativo.
 
 Tabelas existentes:
 - pacientes
@@ -60,11 +60,12 @@ O bucket "anexos" é privado. Caminho esperado: {user_id}/{tipo}/{id}/arquivo.
 - Não armazenar credenciais ou dados secretos no repositório.
 - Não exibir informações de saúde em notificações de lock screen.
 
-## Edge Functions e lembretes
-- Backend próprio não é permitido, com UMA exceção: uma Edge Function do Supabase (supabase/functions/enviar-lembretes-email) chamada por pg_cron, usada somente para enviar e-mails de lembrete via SMTP da Hostinger. Dentro dos limites gratuitos do Supabase.
+## Edge Functions, lembretes e convites
+- Backend próprio não é permitido. As exceções são duas Edge Functions do Supabase: `supabase/functions/enviar-lembretes-email`, chamada por pg_cron e usada somente para e-mails de lembrete via SMTP da Hostinger; e `supabase/functions/convidar-usuario`, protegida por JWT e usada somente para enviar convites do Supabase Auth.
 - Credenciais SMTP, CRON_SECRET e service_role existem SOMENTE como secrets da Edge Function/Vault; jamais no front-end, no repositório ou no .env do app.
 - Lembretes no app e notificações do navegador são calculados no front-end com o app aberto. O e-mail é o único canal que funciona com o app fechado, via cron do Supabase.
 - E-mails de lembrete contêm apenas tipo, paciente, data e hora, sem dados clínicos, preparo ou local.
+- Cada convite cria uma conta separada; os dados entre contas não são compartilhados.
 - Tabelas adicionais: lembretes_email_enviados (controle de duplicidade, escrita só pela Edge Function). configuracoes ganhou email_lembretes_ativo e email_destino.
 
 ## Regras de datas e lembretes

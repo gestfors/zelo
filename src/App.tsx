@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { AppShell } from './app/AppShell'
 import { LoginPage } from './features/auth/LoginPage'
 import { GuestRoute, ProtectedRoute } from './features/auth/ProtectedRoute'
+import { InviteAcceptancePage } from './features/auth/InviteAcceptancePage'
 import { OfflinePage } from './features/pwa/OfflinePage'
 
 const HomePage = lazy(() =>
@@ -91,6 +92,7 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
       </Route>
       <Route element={<ProtectedRoute />}>
+        <Route path="convite/aceitar" element={<InviteAcceptancePage />} />
         <Route element={<AppShell />}>
           <Route index element={<HomePage />} />
           <Route path="consultas" element={<EventListPage kind="consulta" />} />
