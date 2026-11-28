@@ -46,10 +46,12 @@ function NavigationLink({
   iconOnly = false,
   item,
   onNavigate,
+  suppressActive = false,
 }: {
   iconOnly?: boolean
   item: NavigationItem
   onNavigate?: () => void
+  suppressActive?: boolean
 }) {
   const Icon = item.icon
 
@@ -58,7 +60,7 @@ function NavigationLink({
       aria-label={iconOnly ? item.label : undefined}
       className={({ isActive }) =>
         iconOnly
-          ? `mobile-nav-item${isActive ? ' mobile-nav-item--active' : ''}`
+          ? `mobile-nav-item${isActive && !suppressActive ? ' mobile-nav-item--active' : ''}`
           : isActive
             ? 'nav-link nav-link--active'
             : 'nav-link'
@@ -229,7 +231,12 @@ export function AppShell() {
             style={{ left: `${(mobileActiveIndex / 6) * 100}%` }}
           />
           {mobileNavigation.map((item) => (
-            <NavigationLink iconOnly item={item} key={item.to} />
+            <NavigationLink
+              iconOnly
+              item={item}
+              key={item.to}
+              suppressActive={showMoreNavigation}
+            />
           ))}
           <button
             aria-expanded={showMoreNavigation}
