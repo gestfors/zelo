@@ -1,12 +1,20 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Bell, BellOff, ShieldCheck } from 'lucide-react'
+import { useMutation } from '@tanstack/react-query'
+import {
+  Bell,
+  BellOff,
+  Download,
+  MessageCircle,
+  ShieldCheck,
+} from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
 import { TextField } from '@/components/ui/text-field'
+import { TextareaField } from '@/components/ui/textarea-field'
 import {
   useReminderSettings,
   useSaveBrowserNotificationPreference,
@@ -24,6 +32,31 @@ import {
   type ReminderSettingsFormValues,
 } from './schema'
 import { formatDateTime } from '@/lib/dates'
+import {
+  DEFAULT_WHATSAPP_TEMPLATE,
+  renderWhatsAppTemplate,
+} from '@/features/whatsapp/model'
+import {
+  whatsAppTemplateFormSchema,
+  type WhatsAppTemplateFormInput,
+  type WhatsAppTemplateFormValues,
+} from '@/features/whatsapp/schema'
+import { useSaveWhatsAppTemplate } from '@/features/whatsapp/hooks'
+import { PwaInstallSettings } from '@/features/pwa/PwaInstallSettings'
+import { useAuth } from '@/features/auth/AuthContext'
+import { downloadUserDataBackup, getUserDataBackup } from './export-data'
+
+const whatsAppPreview = {
+  paciente: 'Exemplo de paciente',
+  tipo: 'exame',
+  medico: 'Dra. Exemplo',
+  especialidade: '',
+  exame: 'Hemograma completo',
+  data: 'quarta-feira, 2 de dezembro de 2026',
+  hora: '10:30',
+  local: 'Clínica de exemplo',
+  preparo: 'Jejum de 8 horas',
+}
 
 const permissionLabels: Record<BrowserNotificationPermission, string> = {
   default: 'Não solicitada',
@@ -360,18 +393,219 @@ function SentEmailHistory() {
   )
 }
 
+function WhatsAppTemplateSettings() {
+  const settingsQuery = useReminderSettings()
+  const saveTemplate = useSaveWhatsAppTemplate()
+  const {
+    formState: { errors, isDirty },
+    handleSubmit,
+    register,
+    reset,
+    setValue,
+    control,
+  } = useForm<WhatsAppTemplateFormInput, unknown, WhatsAppTemplateFormValues>({
+    resolver: zodResolver(whatsAppTemplateFormSchema),
+    defaultValues: { template_whatsapp: DEFAULT_WHATSAPP_TEMPLATE },
+  })
+
+  useEffect(() => {
+    if (!settingsQuery.data) return
+    reset({
+      template_whatsapp:
+        settingsQuery.data.template_whatsapp || DEFAULT_WHATSAPP_TEMPLATE,
+    })
+  }, [reset, settingsQuery.data])
+
+  const currentTemplate = useWatch({ control, name: 'template_whatsapp' }) ?? ''
+  const preview = renderWhatsAppTemplate(currentTemplate, whatsAppPreview)
+  const onSubmit = handleSubmit(({ template_whatsapp }) => {
+    saveTemplate.mutate(template_whatsapp, {
+      onSuccess: () => toast.success('Modelo de mensagem salvo.'),
+      onError: () =>
+        toast.error('Não foi possível salvar o modelo. Tente novamente.'),
+    })
+  })
+
+  return (
+    <section aria-labelledby="whatsapp-template-title">
+      <Card className="whatsapp-template-settings">
+        <header className="settings-section__header">
+          <div className="whatsapp-template-settings__heading">
+            <span className="notification-settings__icon">
+              <MessageCircle aria-hidden="true" size={21} />
+            </span>
+            <div>
+              <h3 id="whatsapp-template-title">Modelo para WhatsApp</h3>
+              <p>
+                Personalize o texto que será preparado ao abrir a conversa.
+                Nenhuma mensagem é enviada automaticamente.
+              </p>
+            </div>
+          </div>
+        </header>
+
+        <p className="whatsapp-template-settings__hint">
+          Variáveis disponíveis: {`{paciente}`}, {`{tipo}`}, {`{medico}`},{' '}
+          {`{especialidade}`}, {`{exame}`}, {`{data}`}, {`{hora}`}, {`{local}`}{' '}
+          e {`{preparo}`}. Campos vazios removem a linha inteira; mantenha
+          variáveis opcionais em linhas separadas.
+        </p>
+
+        {settingsQuery.isLoading && (
+          <div
+            aria-label="Carregando modelo do WhatsApp"
+            className="data-skeleton"
+          />
+        )}
+
+        {settingsQuery.isError && (
+          <div className="data-error" role="alert">
+            <p>Não foi possível carregar o modelo de mensagem.</p>
+            <Button
+              onClick={() => void settingsQuery.refetch()}
+              variant="outline"
+            >
+              Tentar novamente
+            </Button>
+          </div>
+        )}
+
+        {settingsQuery.isSuccess && (
+          <form
+            className="whatsapp-template-form"
+            onSubmit={(event) => void onSubmit(event)}
+          >
+            <TextareaField
+              error={errors.template_whatsapp?.message}
+              label="Texto da mensagem"
+              rows={9}
+              {...register('template_whatsapp')}
+            />
+
+            <div className="whatsapp-template-preview">
+              <h4>Prévia</h4>
+              <p>
+                Exemplo de mensagem para um exame. Campos sem valor e suas
+                linhas são omitidos.
+              </p>
+              {preview ? (
+                <pre aria-live="polite">{preview}</pre>
+              ) : (
+                <div className="whatsapp-template-preview__empty">
+                  A prévia aparecerá quando houver texto válido.
+                </div>
+              )}
+            </div>
+
+            <div className="whatsapp-template-form__actions">
+              <Button
+                disabled={saveTemplate.isPending}
+                onClick={() => {
+                  setValue('template_whatsapp', DEFAULT_WHATSAPP_TEMPLATE, {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  })
+                }}
+                type="button"
+                variant="outline"
+              >
+                Restaurar texto padrão
+              </Button>
+              <Button
+                disabled={!isDirty || saveTemplate.isPending}
+                loading={saveTemplate.isPending}
+                type="submit"
+              >
+                Salvar modelo
+              </Button>
+            </div>
+          </form>
+        )}
+      </Card>
+    </section>
+  )
+}
+
+export function UserDataExportSettings() {
+  const { session } = useAuth()
+  const exportMutation = useMutation({
+    mutationFn: async () => {
+      const userId = session?.user.id
+      if (!userId) throw new Error('SESSION_UNAVAILABLE')
+
+      const backup = await getUserDataBackup(userId)
+      downloadUserDataBackup(backup)
+    },
+  })
+
+  return (
+    <section aria-labelledby="user-data-export-title">
+      <Card className="data-export-settings">
+        <header className="settings-section__header">
+          <div>
+            <h3 id="user-data-export-title">Exportar meus dados</h3>
+            <p>
+              Gere um arquivo JSON local com pacientes, consultas, exames e
+              metadados dos anexos da sua conta.
+            </p>
+          </div>
+        </header>
+
+        <div className="data-export-settings__notice">
+          <p>
+            O backup não inclui os arquivos anexados, URLs assinadas nem
+            credenciais. O arquivo é gerado neste dispositivo e não é enviado
+            para outro serviço.
+          </p>
+          <p>
+            Ele contém informações sensíveis de saúde. Guarde o backup somente
+            em um local seguro e protegido.
+          </p>
+        </div>
+
+        {exportMutation.isError && (
+          <p className="form-note form-note--error" role="alert">
+            Não foi possível gerar o backup completo. Verifique a conexão e o
+            acesso da sua conta aos dados e tente novamente.
+          </p>
+        )}
+        {exportMutation.isSuccess && (
+          <p className="data-export-settings__feedback" role="status">
+            Arquivo JSON gerado. Confira a pasta de downloads do navegador.
+          </p>
+        )}
+
+        <Button
+          loading={exportMutation.isPending}
+          onClick={() => exportMutation.mutate()}
+        >
+          <Download aria-hidden="true" size={17} />
+          {exportMutation.isPending
+            ? 'Preparando backup…'
+            : 'Baixar backup JSON'}
+        </Button>
+      </Card>
+    </section>
+  )
+}
+
 export function SettingsPage() {
   return (
     <section className="settings-page">
       <header className="page-heading">
         <h1>Configurações</h1>
-        <p>Preferências de lembretes para a sua família.</p>
+        <p>Preferências do aplicativo e dados da sua família.</p>
       </header>
 
+      <h2 className="settings-page__section-title">Dados e privacidade</h2>
+      <UserDataExportSettings />
       <h2 className="settings-page__section-title">Lembretes</h2>
+      <WhatsAppTemplateSettings />
       <BrowserNotificationSettings />
       <EmailReminderSettings />
       <SentEmailHistory />
+      <h2 className="settings-page__section-title">Aplicativo</h2>
+      <PwaInstallSettings />
     </section>
   )
 }

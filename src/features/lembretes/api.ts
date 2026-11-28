@@ -55,6 +55,7 @@ export type ReminderSettings = Pick<
   | 'email_destino'
   | 'horario_lembrete'
   | 'notificacoes_ativas'
+  | 'template_whatsapp'
 >
 
 export type EmailReminderSent = Pick<
@@ -279,6 +280,7 @@ const emptyReminderSettings: ReminderSettings = {
   email_destino: null,
   horario_lembrete: '09:00:00',
   notificacoes_ativas: false,
+  template_whatsapp: null,
 }
 
 export async function getReminderSettings(
@@ -287,7 +289,7 @@ export async function getReminderSettings(
   const { data, error } = await getSupabaseClient()
     .from('configuracoes')
     .select(
-      'email_lembretes_ativo,email_destino,horario_lembrete,notificacoes_ativas',
+      'email_lembretes_ativo,email_destino,horario_lembrete,notificacoes_ativas,template_whatsapp',
     )
     .eq('user_id', userId)
     .maybeSingle()

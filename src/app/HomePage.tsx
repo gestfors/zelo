@@ -24,6 +24,7 @@ import {
 } from '@/features/dashboard/model'
 import { useDashboard } from '@/features/dashboard/hooks'
 import { ReminderDashboardSection } from '@/features/lembretes/ReminderDashboardSection'
+import { WhatsAppReminderSection } from '@/features/whatsapp/WhatsAppReminderSection'
 import { formatDateTime, formatLocalMonth, getLocalMonth } from '@/lib/dates'
 
 function DashboardEventLink({
@@ -211,6 +212,7 @@ export function HomePage() {
       )}
 
       <ReminderDashboardSection />
+      <WhatsAppReminderSection />
 
       {dashboardQuery.isSuccess && dashboard && (
         <>
@@ -306,16 +308,6 @@ export function HomePage() {
               alerta de exames realizados considera o campo de laudo registrado.
             </p>
           </Card>
-
-          <div className="dashboard-reminders">
-            <Card className="dashboard-placeholder">
-              <h2>Lembretes para enviar no WhatsApp</h2>
-              <p>
-                Esta área ficará disponível quando o fluxo manual de WhatsApp
-                for implementado.
-              </p>
-            </Card>
-          </div>
         </>
       )}
     </section>

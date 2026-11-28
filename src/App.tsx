@@ -1,4 +1,6 @@
 import { Navigate, Route, Routes, useParams } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
 import { AppShell } from './app/AppShell'
 import { HomePage } from './app/HomePage'
 import { EventDetailPage } from './features/consultas-exames/EventDetailPage'
@@ -11,6 +13,7 @@ import { PdfMonthlyPage } from './features/pdf/PdfMonthlyPage'
 import { LoginPage } from './features/auth/LoginPage'
 import { GuestRoute, ProtectedRoute } from './features/auth/ProtectedRoute'
 import { PacientesPage } from './features/pacientes/PacientesPage'
+import { OfflinePage } from './features/pwa/OfflinePage'
 
 function ConsultationDetailRoute() {
   const { eventId = '' } = useParams()
@@ -23,6 +26,30 @@ function ExamDetailRoute() {
 }
 
 function App() {
+  const queryClient = useQueryClient()
+  const [isOnline, setIsOnline] = useState(() => navigator.onLine)
+
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true)
+    const handleOffline = () => setIsOnline(false)
+    window.addEventListener('online', handleOnline)
+    window.addEventListener('offline', handleOffline)
+    return () => {
+      window.removeEventListener('online', handleOnline)
+      window.removeEventListener('offline', handleOffline)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!isOnline) queryClient.clear()
+  }, [isOnline, queryClient])
+
+  if (!isOnline) {
+    return (
+      <OfflinePage onCheckConnection={() => setIsOnline(navigator.onLine)} />
+    )
+  }
+
   return (
     <Routes>
       <Route element={<GuestRoute />}>

@@ -13,6 +13,9 @@ import { SelectField } from '@/components/ui/select-field'
 import { useAuth } from '@/features/auth/AuthContext'
 import { formatDateTime } from '@/lib/dates'
 import { usePatients } from '@/features/pacientes/usePatients'
+import { useReminderSettings } from '@/features/lembretes/hooks'
+import { DEFAULT_WHATSAPP_TEMPLATE } from '@/features/whatsapp/model'
+import { WhatsAppSendAction } from '@/features/whatsapp/WhatsAppSendAction'
 import { useEvent } from './hooks'
 import {
   updateEventStatus,
@@ -112,6 +115,7 @@ export function EventDetailPage({ eventId, kind }: EventDetailPageProps) {
   const queryClient = useQueryClient()
   const eventQuery = useEvent(kind, eventId)
   const patientsQuery = usePatients()
+  const settingsQuery = useReminderSettings()
   const [isEditOpen, setIsEditOpen] = useState(false)
   const [isCancelDialogOpen, setIsCancelDialogOpen] = useState(false)
   const record =
@@ -119,6 +123,8 @@ export function EventDetailPage({ eventId, kind }: EventDetailPageProps) {
   const patient = patientsQuery.data?.find(
     (item) => item.id === record?.paciente_id,
   )
+  const eventRecord =
+    eventQuery.data?.kind === kind ? eventQuery.data : undefined
 
   const statusMutation = useMutation({
     mutationFn: (status: string) => {
@@ -281,6 +287,48 @@ export function EventDetailPage({ eventId, kind }: EventDetailPageProps) {
               </dd>
             </div>
           </dl>
+        </Card>
+
+        <Card className="detail-card whatsapp-detail-card">
+          <header className="settings-section__header">
+            <div>
+              <h2>Mensagem para WhatsApp</h2>
+              <p>
+                Revise a mensagem antes de continuar no WhatsApp. O Zelo não
+                confirma o envio.
+              </p>
+            </div>
+          </header>
+          {settingsQuery.isLoading && (
+            <div
+              aria-label="Carregando modelo do WhatsApp"
+              className="data-skeleton"
+            />
+          )}
+          {settingsQuery.isError && (
+            <div className="data-error" role="alert">
+              <p>Não foi possível carregar o modelo da mensagem.</p>
+              <Button
+                onClick={() => void settingsQuery.refetch()}
+                variant="outline"
+              >
+                Tentar novamente
+              </Button>
+            </div>
+          )}
+          {settingsQuery.isSuccess && eventRecord && (
+            <WhatsAppSendAction
+              event={eventRecord}
+              patient={patient}
+              patientError={patientsQuery.isError}
+              patientLoading={patientsQuery.isLoading}
+              showNotice
+              template={
+                settingsQuery.data.template_whatsapp ??
+                DEFAULT_WHATSAPP_TEMPLATE
+              }
+            />
+          )}
         </Card>
 
         {patientsQuery.isError && (

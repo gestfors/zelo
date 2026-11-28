@@ -10,23 +10,57 @@ Webapp familiar para organizar consultas, exames e lembretes de saúde.
 
 ## Configuração local
 
-1. Copie `.env.example` para `.env.local`.
-2. No painel do Supabase, abra **Project Settings → API** e informe a URL do
-   projeto e a chave pública `anon`/publishable:
+1. Instale as dependências da versão travada no `package-lock.json`:
+
+   ```sh
+   npm ci
+   ```
+
+2. Copie `.env.example` para `.env.local`:
+
+   ```powershell
+   Copy-Item .env.example .env.local
+   ```
+
+   No macOS/Linux, use `cp .env.example .env.local`.
+
+3. No painel do projeto Supabase, abra **Project Settings → API** e informe
+   a URL do projeto e a chave pública `anon`/publishable:
 
    ```dotenv
    VITE_SUPABASE_URL=https://seu-projeto.supabase.co
    VITE_SUPABASE_ANON_KEY=sua-chave-publica
    ```
 
-   Nunca use nem exponha a chave `service_role` no front-end.
+   Valores `VITE_*` são incorporados ao build e ficam visíveis no bundle do
+   navegador; não são segredos. No front-end, use somente a URL do projeto e a
+   chave pública `anon`/publishable. Nunca use nem exponha a chave
+   `service_role`.
 
-3. Instale as dependências e inicie o Vite:
+4. Inicie o servidor local do Vite:
 
    ```sh
-   npm install
    npm run dev
    ```
+
+   O app usa o projeto Supabase configurado em `.env.local`; não inicia um
+   projeto Supabase local nem aplica migrations automaticamente.
+
+## Configuração do Supabase
+
+- Use o projeto Supabase que contém o schema do Zelo e o bucket privado
+  `anexos`. A aplicação não cria as tabelas, enums, políticas, usuários ou
+  bucket. Confira o schema existente antes de aplicar qualquer SQL.
+- Em **Authentication → Providers**, mantenha o provedor de e-mail habilitado;
+  crie a conta familiar conforme a seção abaixo.
+  As tabelas públicas esperadas e os campos utilizados estão descritos em
+  [Schema do Supabase](#schema-do-supabase).
+- Os arquivos em `supabase/migrations/` são incrementais e não são executados
+  pelo front-end. Revise cada migration contra o estado atual do projeto e
+  aplique manualmente pelo SQL Editor somente o que ainda for necessário.
+- O cliente web usa exclusivamente `VITE_SUPABASE_URL` e a chave pública
+  `VITE_SUPABASE_ANON_KEY`. Essas variáveis ficam visíveis no bundle; nunca
+  configure `service_role`, secrets de SMTP ou `CRON_SECRET` no app.
 
 ## Usuário de acesso
 
@@ -44,26 +78,51 @@ npm run build
 ```
 
 O build estático é gerado em `dist/`. Envie o conteúdo dessa pasta para a raiz
-do site na Hostinger. `public/.htaccess` é copiado para o build e direciona
-rotas do `BrowserRouter` para `index.html`.
+do site na Hostinger. Antes disso, execute `npm run build`, ative o HTTPS/SSL
+do domínio no hPanel e envie **o conteúdo** de `dist/` para `public_html`
+(não a pasta `dist` como subpasta). `public/.htaccess` é copiado para o build
+e direciona rotas do `BrowserRouter` para `index.html`. Depois da publicação,
+confirme HTTPS e abra uma rota interna e recarregue a página para verificar o
+fallback.
 
 ### Publicação em subpasta
 
-Por padrão, Vite, BrowserRouter e PWA usam a raiz (`/`). Para hospedar, por
-exemplo, em `/zelo/`:
+Por padrão, Vite, BrowserRouter, manifest e service worker usam a raiz (`/`).
+Para hospedar, por exemplo, em `/zelo/`:
 
-1. Altere `appBase` em `vite.config.ts` para `'/zelo/'`.
+1. Defina `BASE_PATH=/zelo/` no ambiente de build (por exemplo, em um arquivo
+   local `.env.production`, não versionado).
 2. Altere `RewriteBase` em `public/.htaccess` para `/zelo/`.
-3. Gere novamente o build e publique o conteúdo de `dist/` dentro dessa
-   subpasta.
+3. Execute `npm run build` e publique o conteúdo de `dist/` dentro da pasta
+   `public_html/zelo/`.
 
-O `BrowserRouter` usa `import.meta.env.BASE_URL`, derivado da configuração
-`base` do Vite.
+Vite usa `BASE_PATH` para gerar os caminhos de assets e do service worker. O
+`BrowserRouter` usa `import.meta.env.BASE_URL`, derivado dessa mesma base.
+
+## PWA, instalação e uso offline
+
+- O manifest identifica o app como “Zelo — cuidados da família” e inclui
+  ícones de instalação comuns e maskable. Uma nova versão disponível mostra
+  uma mensagem no app, com a opção de atualizar ou continuar usando a versão
+  aberta.
+- O service worker precacheia somente o shell estático do app (HTML, JavaScript,
+  CSS, manifest e fontes). Não há cache de respostas Supabase, dados de saúde,
+  PDFs, imagens ou arquivos do Storage. Sem conexão, uma tela informa que os
+  registros não estão disponíveis; dados anteriores em memória são descartados
+  para não parecerem atualizados.
+- Em Chrome, Edge e navegadores compatíveis, abra o menu e escolha “Instalar
+  app” ou “Adicionar à tela inicial” (o texto varia por navegador). No iPhone
+  ou iPad, abra o Zelo no Safari e escolha **Compartilhar → Adicionar à Tela de
+  Início → Adicionar**.
+- Service workers e instalação PWA exigem HTTPS; `localhost` é a exceção
+  permitida para desenvolvimento. A publicação final deve usar o SSL/HTTPS da
+  Hostinger. Lembretes do navegador continuam dependendo das permissões e do
+  app aberto; esta etapa não adiciona Web Push ou cron.
 
 ## Schema do Supabase
 
 `src/types/database.types.ts` foi gerado pela Supabase CLI a partir do projeto
-Zelo e conferido com o schema remoto. As tabelas públicas são `pacientes`,
+Zelo. As tabelas públicas utilizadas são `pacientes`,
 `consultas`, `exames`, `anexos`, `configuracoes` e `lembretes_dispensados`.
 Os estados usados pela interface respeitam os enums reais:
 
@@ -74,15 +133,18 @@ Os estados usados pela interface respeitam os enums reais:
 - `tipo_evento`: `consulta`, `exame`
 - `janela_lembrete`: `7d`, `24h`
 
-As tabelas públicas consultadas têm RLS ativo e políticas limitadas ao usuário
-autenticado. O schema de lembretes por e-mail acrescenta
+O app pressupõe que RLS esteja ativo e que as políticas restrinjam cada linha
+ao usuário autenticado. A configuração esperada do bucket `anexos` é privada,
+com tipos PDF, JPEG, PNG, WebP e HEIC e limite de 10 MiB por arquivo; as
+políticas do Storage devem limitar objetos à pasta do usuário. A Etapa 8 não
+executa testes contra um projeto Supabase conectado; confirme essas
+configurações manualmente antes de usar dados reais. O schema de lembretes por
+e-mail acrescenta
 `configuracoes.email_lembretes_ativo`, `configuracoes.email_destino` e
 `lembretes_email_enviados`; a migration documental correspondente está em
 `supabase/migrations/20261128020000_email_reminders.sql`. Ela não é executada
-pelo front-end nem foi aplicada remotamente por este trabalho. O bucket
-`anexos` é privado, aceita PDF, JPEG, PNG, WebP e HEIC e está configurado com
-limite de 10 MiB por arquivo. As policies do Storage também limitam os objetos
-à pasta do usuário.
+pelo front-end. Revise e aplique-a manualmente somente se essas colunas e tabela
+ainda não existirem.
 
 Para atualizar os tipos após uma migration aprovada, gere-os manualmente e
 revise o diff:
@@ -92,6 +154,30 @@ npx supabase gen types typescript --project-id <project-ref> --schema public > s
 ```
 
 O front-end não aplica migrations automaticamente.
+
+### Exportação local dos dados
+
+Em **Configurações → Dados e privacidade → Exportar meus dados**, o app gera
+um JSON local com os registros de pacientes, consultas, exames e metadados dos
+anexos da conta autenticada. Os arquivos armazenados, caminhos do Storage,
+URLs assinadas e credenciais não são incluídos. O backup contém informações
+sensíveis de saúde: guarde-o em local seguro e protegido.
+
+### Verificações manuais de segurança
+
+Antes de produção, no projeto Supabase real:
+
+1. Confirme RLS ativo em todas as tabelas públicas usadas pelo app e políticas
+   de leitura/escrita que limitem cada linha a `auth.uid()`.
+2. Teste com duas contas: uma não deve conseguir ler, alterar ou exportar os
+   registros da outra. Verifique também permissões SQL e respostas de acesso
+   negado (incluindo `42501`).
+3. Confirme que `anexos` é privado, que as políticas do Storage limitam os
+   objetos à pasta do usuário e que URLs assinadas expiram e não funcionam
+   para outra conta.
+4. Confirme que secrets de SMTP, `CRON_SECRET` e `service_role` existem somente
+   nos secrets/Vault do Supabase; o bundle do navegador deve conter apenas a
+   chave pública `anon`/publishable.
 
 ## Etapa 2
 

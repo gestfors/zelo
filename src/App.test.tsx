@@ -22,9 +22,13 @@ function CurrentPath() {
   return <output data-testid="current-path">{pathname}</output>
 }
 
-function renderApp(initialPath: string, auth: AuthContextValue) {
+function renderApp(
+  initialPath: string,
+  auth: AuthContextValue,
+  queryClient = new QueryClient(),
+) {
   return render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={queryClient}>
       <AuthContext.Provider value={auth}>
         <MemoryRouter initialEntries={[initialPath]}>
           <App />
@@ -89,6 +93,51 @@ describe('App routes and authentication', () => {
     expect(
       screen.getByRole('heading', { name: 'E-mails enviados' }),
     ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'Instalar o Zelo' }),
+    ).toBeInTheDocument()
+  })
+
+  it('hides cached data while offline and returns when connectivity resumes', async () => {
+    const originalDescriptor = Object.getOwnPropertyDescriptor(
+      navigator,
+      'onLine',
+    )
+    Object.defineProperty(navigator, 'onLine', {
+      configurable: true,
+      value: false,
+    })
+
+    const queryClient = new QueryClient()
+    queryClient.setQueryData(['health'], ['stale-data'])
+    const rendered = renderApp('/login', unauthenticated, queryClient)
+
+    try {
+      expect(
+        screen.getByRole('heading', { name: 'Sem conexão com a internet' }),
+      ).toBeInTheDocument()
+      expect(screen.queryByText('Acesse o Zelo')).toBeNull()
+      await waitFor(() => {
+        expect(queryClient.getQueryCache().getAll()).toHaveLength(0)
+      })
+
+      Object.defineProperty(navigator, 'onLine', {
+        configurable: true,
+        value: true,
+      })
+      window.dispatchEvent(new Event('online'))
+
+      expect(
+        await screen.findByRole('heading', { name: 'Acesse o Zelo' }),
+      ).toBeInTheDocument()
+    } finally {
+      rendered.unmount()
+      if (originalDescriptor) {
+        Object.defineProperty(navigator, 'onLine', originalDescriptor)
+      } else {
+        Reflect.deleteProperty(navigator, 'onLine')
+      }
+    }
   })
 
   it('does not expose public account registration', () => {

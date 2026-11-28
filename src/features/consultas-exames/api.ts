@@ -4,6 +4,7 @@ import {
   nextLocalDate,
   startOfLocalDate,
 } from '@/lib/dates'
+import { isEventRescheduled } from '@/features/whatsapp/model'
 import { getSupabaseClient } from '@/lib/supabase'
 import type { ConsultationFormValues, ExamFormValues } from './schema'
 
@@ -159,9 +160,18 @@ export async function saveConsultation(
   }
 
   if (existing) {
+    const scheduleChanged = isEventRescheduled(
+      existing.data_hora,
+      payload.data_hora,
+    )
     const { data, error } = await client
       .from('consultas')
-      .update(payload)
+      .update({
+        ...payload,
+        whatsapp_enviado_em: !scheduleChanged
+          ? existing.whatsapp_enviado_em
+          : null,
+      })
       .eq('id', existing.id)
       .eq('user_id', userId)
       .select('id')
@@ -171,8 +181,7 @@ export async function saveConsultation(
     }
 
     const remindersInvalidated =
-      payload.data_hora === existing.data_hora &&
-      payload.status === existing.status
+      !scheduleChanged && payload.status === existing.status
         ? true
         : await invalidateDismissedReminders(userId, 'consulta', existing.id)
 
@@ -206,9 +215,18 @@ export async function saveExam(
   }
 
   if (existing) {
+    const scheduleChanged = isEventRescheduled(
+      existing.data_hora,
+      payload.data_hora,
+    )
     const { data, error } = await client
       .from('exames')
-      .update(payload)
+      .update({
+        ...payload,
+        whatsapp_enviado_em: !scheduleChanged
+          ? existing.whatsapp_enviado_em
+          : null,
+      })
       .eq('id', existing.id)
       .eq('user_id', userId)
       .select('id')
@@ -218,8 +236,7 @@ export async function saveExam(
     }
 
     const remindersInvalidated =
-      payload.data_hora === existing.data_hora &&
-      payload.status === existing.status
+      !scheduleChanged && payload.status === existing.status
         ? true
         : await invalidateDismissedReminders(userId, 'exame', existing.id)
 
