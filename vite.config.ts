@@ -34,17 +34,17 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       VitePWA({
         registerType: 'prompt',
+        strategies: 'injectManifest',
+        srcDir: 'src/features/pwa',
+        filename: 'sw.js',
         includeManifestIcons: false,
-        workbox: {
+        injectManifest: {
           globPatterns: ['**/*.{html,js,css,webmanifest,woff2}'],
           globIgnores: [
             '**/*.pdf',
             '**/*.{png,jpg,jpeg,webp,avif,svg}',
             '**/react-pdf.browser-*.js',
           ],
-          navigateFallback: 'index.html',
-          cleanupOutdatedCaches: true,
-          runtimeCaching: [],
         },
         manifest: {
           name: 'Zelo — cuidados da família',

@@ -1,6 +1,7 @@
 # Projeto Zelo
 
 ## Objetivo
+
 Zelo é um webapp particular, de uso familiar, para organizar e acompanhar consultas médicas e exames dos meus pais. A interface deve ser simples, acolhedora, responsiva e estar em português do Brasil.
 
 Nome do app: Zelo
@@ -9,6 +10,7 @@ Nome curto do PWA: Zelo
 Descrição: Organize consultas, exames e lembretes de saúde da sua família.
 
 ## Stack
+
 - Vite, React e TypeScript strict.
 - Tailwind CSS e shadcn/ui.
 - React Router com BrowserRouter.
@@ -25,22 +27,25 @@ Descrição: Organize consultas, exames e lembretes de saúde da sua família.
 Antes de instalar bibliotecas, verifique se já existe uma dependência que resolva o caso. Prefira dependências gratuitas e open source.
 
 ## Restrições de custo e hospedagem
+
 - O app deve ser estático: o build final deve gerar a pasta dist para hospedagem na Hostinger.
 - Não usar SSR, servidor próprio, funções pagas ou serviços pagos.
 - O banco e o armazenamento ficam no Supabase. O uso gratuito depende dos limites e termos vigentes do Supabase.
 - WhatsApp somente por link manual wa.me, com mensagem preenchida; não usar API do WhatsApp.
 - Não usar backend próprio. As únicas Edge Functions permitidas no Supabase são
-  `enviar-lembretes-email` (chamada por pg_cron) e `convidar-usuario` (convites Auth).
+  `enviar-lembretes-email` (pg_cron para e-mail e Web Push) e `convidar-usuario` (convites Auth). Web Push usa a função existente, sem criar outra.
 - Lembretes devem ser calculados pelo front-end quando o app estiver aberto. Não prometer lembretes confiáveis com o app fechado.
 - PDF gerado localmente no navegador.
 - Nunca incluir a chave service_role no front-end. Usar somente VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY; a proteção dos dados depende de RLS correto.
 
 ## Supabase já criado
+
 As tabelas e o bucket privado "anexos" já foram criados no Supabase usando o SQL fornecido anteriormente. Antes de alterar o banco, confira o schema existente. Não recrie enums, tabelas, políticas ou bucket sem necessidade.
 Se for preciso ajustar o schema, crie uma nova migration SQL incremental em supabase/migrations/ e explique o motivo. Nunca substituir ou apagar dados existentes.
 O front-end não deve tentar aplicar migrations automaticamente. Convites só podem ser enviados por usuários cujo `app_metadata.zelo_role` seja `admin`; essa autorização deve ser validada também no servidor. Nunca usar `user_metadata` para conceder papel administrativo.
 
 Tabelas existentes:
+
 - pacientes
 - consultas
 - exames
@@ -51,6 +56,7 @@ Tabelas existentes:
 O bucket "anexos" é privado. Caminho esperado: {user_id}/{tipo}/{id}/arquivo.
 
 ## Segurança e privacidade
+
 - Dados de saúde são sensíveis. Não registrar dados pessoais ou clínicos no console, analytics ou mensagens de erro.
 - RLS deve estar ativo em todas as tabelas públicas.
 - Acesso somente aos registros do usuário autenticado.
@@ -61,14 +67,16 @@ O bucket "anexos" é privado. Caminho esperado: {user_id}/{tipo}/{id}/arquivo.
 - Não exibir informações de saúde em notificações de lock screen.
 
 ## Edge Functions, lembretes e convites
-- Backend próprio não é permitido. As exceções são duas Edge Functions do Supabase: `supabase/functions/enviar-lembretes-email`, chamada por pg_cron e usada somente para e-mails de lembrete via SMTP da Hostinger; e `supabase/functions/convidar-usuario`, protegida por JWT e usada somente para enviar convites do Supabase Auth.
+
+- Backend próprio não é permitido. As exceções são duas Edge Functions do Supabase: `supabase/functions/enviar-lembretes-email`, chamada por pg_cron para Web Push e e-mail via SMTP da Hostinger; e `supabase/functions/convidar-usuario`, protegida por JWT para convites do Supabase Auth.
 - Credenciais SMTP, CRON_SECRET e service_role existem SOMENTE como secrets da Edge Function/Vault; jamais no front-end, no repositório ou no .env do app.
-- Lembretes no app e notificações do navegador são calculados no front-end com o app aberto. O e-mail é o único canal que funciona com o app fechado, via cron do Supabase.
+- O dialog de lembretes e avisos locais são calculados no front-end com o app aberto. Web Push e e-mail podem funcionar com o app fechado pela função existente, via pg_cron, sujeitos ao navegador, sistema operacional e intervalo do cron.
 - E-mails de lembrete contêm apenas tipo, paciente, data e hora, sem dados clínicos, preparo ou local.
 - Cada convite cria uma conta separada; os dados entre contas não são compartilhados.
-- Tabelas adicionais: lembretes_email_enviados (controle de duplicidade, escrita só pela Edge Function). configuracoes ganhou email_lembretes_ativo e email_destino.
+- Tabelas adicionais: lembretes_email_enviados e lembretes_push_enviados (deduplicação, escrita só pela Edge Function), push_subscriptions (inscrições protegidas, sem acesso direto pelo cliente). configuracoes ganhou email_lembretes_ativo e email_destino.
 
 ## Regras de datas e lembretes
+
 - Consultas e exames usam data_hora timestamptz no banco.
 - Criar utilitários centralizados para converter entre horário local de São Paulo e ISO UTC, e para exibição em America/Sao_Paulo.
 - Ter cuidado especial ao converter valores de inputs datetime-local; não interpretar uma data/hora local como UTC.
@@ -77,6 +85,7 @@ O bucket "anexos" é privado. Caminho esperado: {user_id}/{tipo}/{id}/arquivo.
 - Reagendar ou cancelar um evento deve invalidar/recalcular lembretes relacionados.
 
 ## Modelo de dados conceitual existente
+
 - pacientes: id, user_id, nome, data_nascimento, telefone, convenio, observacoes, cor, ativo, created_at
 - consultas: id, user_id, paciente_id, medico, especialidade, local, data_hora, status, recomendacoes, proxima_consulta_sugerida, medicamentos, lembrete_app, whatsapp_enviado_em, created_at
 - exames: id, user_id, paciente_id, nome_exame, medico_solicitante, local, data_hora, status, preparo, laudo, lembrete_app, whatsapp_enviado_em, created_at
@@ -87,6 +96,7 @@ O bucket "anexos" é privado. Caminho esperado: {user_id}/{tipo}/{id}/arquivo.
 Use os nomes e enums reais encontrados no banco. Não presuma que o schema conceitual substitui a inspeção do schema existente.
 
 ## Organização de código sugerida
+
 - src/app: rotas, providers e layout.
 - src/features/pacientes
 - src/features/consultas
@@ -100,6 +110,7 @@ Use os nomes e enums reais encontrados no banco. Não presuma que o schema conce
 - src/types
 
 ## Padrões de implementação
+
 - TypeScript strict; evitar any.
 - Validar formulários com Zod.
 - Acesso a dados organizado em hooks/APIs por funcionalidade, usando TanStack Query.
@@ -115,6 +126,7 @@ Use os nomes e enums reais encontrados no banco. Não presuma que o schema conce
 Direção visual: acolhedora, clara, moderna e confiável; evitar aparência fria de sistema hospitalar.
 
 ### Cores
+
 - Coral principal: #E06853. Usar em ações primárias e destaques pontuais.
 - Verde sálvia claro: #A8C5B8. Usar como apoio visual, não como texto pequeno sobre fundo branco.
 - Fundo geral: #FAF9F6.
@@ -127,12 +139,14 @@ Direção visual: acolhedora, clara, moderna e confiável; evitar aparência fri
 - Verificar contraste WCAG; não usar coral ou sálvia claros como texto pequeno sem contraste suficiente. Em botões, usar texto com contraste validado; criar variantes mais escuras se necessário.
 
 ### Tipografia
+
 - Preferir Plus Jakarta Sans, sans-serif, moderna e legível.
 - Fornecer fallback de fontes de sistema sem serifa.
 - Texto padrão confortável, aproximadamente 16px; manter hierarquia clara e evitar pesos muito finos.
 - Não depender de uma fonte remota para que o app funcione; se usar Google Fonts, fornecer fallback local/de sistema.
 
 ### Componentes
+
 - Botões, cards, inputs e diálogos devem ter aparência consistente, foco visível e estados hover, active, disabled e loading.
 - Usar cantos arredondados moderados: aproximadamente 12px em cards e 8px em inputs/botões.
 - Usar Lucide React com traço consistente.

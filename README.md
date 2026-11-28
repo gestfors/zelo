@@ -63,7 +63,7 @@ Webapp familiar para organizar consultas, exames e lembretes de saúde.
   consulta cria `perfis`, o bucket privado `avatares` e as políticas por dono.
 - O cliente web usa exclusivamente `VITE_SUPABASE_URL` e a chave pública
   `VITE_SUPABASE_ANON_KEY`. Essas variáveis ficam visíveis no bundle; nunca
-  configure `service_role`, secrets de SMTP ou `CRON_SECRET` no app.
+  configure `service_role`, secrets de SMTP, `CRON_SECRET` ou `VAPID_PRIVATE_KEY` no app.
 
 ## Usuários e convites
 
@@ -144,10 +144,23 @@ Vite usa `BASE_PATH` para gerar os caminhos de assets e do service worker. O
   app” ou “Adicionar à tela inicial” (o texto varia por navegador). No iPhone
   ou iPad, abra o Zelo no Safari e escolha **Compartilhar → Adicionar à Tela de
   Início → Adicionar**.
-- Service workers e instalação PWA exigem HTTPS; `localhost` é a exceção
-  permitida para desenvolvimento. A publicação final deve usar o SSL/HTTPS da
-  Hostinger. Lembretes do navegador continuam dependendo das permissões e do
-  app aberto; esta etapa não adiciona Web Push ou cron.
+- Service workers e instalação PWA exigem HTTPS; `localhost` é a exceção permitida para desenvolvimento. A publicação final deve usar o SSL/HTTPS da Hostinger.
+- Web Push pode chegar com o Zelo fechado quando o usuário ativa a inscrição no aparelho; a entrega depende do navegador e do sistema e pode atrasar até cerca de uma hora pelo intervalo do cron.
+
+### Ativar notificações Web Push
+
+1. Gere um par de chaves VAPID, por exemplo com `npx web-push generate-vapid-keys --json`, e configure `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT` em **Supabase > Edge Functions > Secrets**. Use um subject de contato, como `mailto:admin@seu-dominio`.
+2. Disponibilize a chave pública no build como `VITE_VAPID_PUBLIC_KEY`, no ambiente de build da Hostinger ou em `.env.production` local (não versionado). Ela é pública; a chave privada fica somente nos secrets do Supabase.
+3. Revise e execute manualmente `supabase/migrations/20261128220000_web_push_notifications.sql` no SQL Editor. A migration cria tabelas privadas de inscrições e deduplicação e as RPCs usadas pela conta autenticada.
+4. Publique a função existente, sem criar outra Edge Function:
+
+   ```sh
+   supabase functions deploy enviar-lembretes-email --project-ref <project-ref>
+   ```
+
+5. Gere e publique o build estático. Em **Configurações > Lembretes**, ative as notificações em cada aparelho. No iPhone/iPad, instale o Zelo pela opção **Adicionar à Tela de Início** no Safari. Web Push em iPhone/iPad requer iOS/iPadOS 16.4 ou posterior.
+
+O payload push contém somente uma versão técnica; o service worker mostra uma mensagem genérica de lembrete no Zelo, sem dados pessoais ou clínicos. O envio usa a mesma função do cron de e-mails.
 
 ## Schema do Supabase
 
@@ -176,6 +189,8 @@ e-mail acrescenta
 `supabase/migrations/20261128020000_email_reminders.sql`. Ela não é executada
 pelo front-end. Revise e aplique-a manualmente somente se essas colunas e tabela
 ainda não existirem.
+
+A migration `supabase/migrations/20261128220000_web_push_notifications.sql` acrescenta tabelas e RPCs de Web Push. Aplique-a manualmente seguindo as instrucoes da secao Ativar notificacoes Web Push acima.
 
 A migration `20261128190000_perfis_usuario.sql` acrescenta a tabela `perfis` e
 o bucket privado `avatares`, com RLS e políticas de Storage que isolam cada
@@ -211,7 +226,7 @@ Antes de produção, no projeto Supabase real:
 3. Confirme que `anexos` é privado, que as políticas do Storage limitam os
    objetos à pasta do usuário e que URLs assinadas expiram e não funcionam
    para outra conta.
-4. Confirme que secrets de SMTP, `CRON_SECRET` e `service_role` existem somente
+4. Confirme que secrets de SMTP, `CRON_SECRET`, `VAPID_PRIVATE_KEY` e `service_role` existem somente
    nos secrets/Vault do Supabase; o bundle do navegador deve conter apenas a
    chave pública `anon`/publishable.
 
@@ -273,10 +288,7 @@ brasileiro com DDD e normalizado para dígitos com o código `55`.
   os grants e policies RLS de leitura/inserção/atualização necessários para as
   ações de lembrete. Revise as policies existentes no Supabase antes de
   aplicá-la manualmente; ela não foi aplicada remotamente.
-- Notificações do navegador exigem permissão explícita e são avaliadas somente
-  com o app aberto. O conteúdo é genérico. Se o navegador não permitir
-  persistência local, a deduplicação vale apenas enquanto a aba estiver aberta.
-  Não há Web Push e notificações com o app fechado não são garantidas.
+- Notificações push exigem permissão explícita e inscrição por aparelho. O payload e o texto do aviso são genéricos; a deduplicação de envios fica no Supabase. Com Web Push habilitado, a função existente pode enviar avisos com o app fechado, sujeito ao navegador, sistema operacional e intervalo do cron.
 - E-mails são enviados por uma Edge Function Supabase chamada por pg_cron. O
   conteúdo inclui apenas tipo, paciente, data e hora; a tela de histórico mostra
   somente tipo e datas. O disparo depende do Supabase e do SMTP estarem ativos.

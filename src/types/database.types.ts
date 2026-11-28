@@ -222,6 +222,47 @@ export type Database = {
         }
         Relationships: []
       }
+      lembretes_push_enviados: {
+        Row: {
+          data_hora_evento: string
+          enviado_em: string
+          evento_id: string
+          id: string
+          janela: Database['public']['Enums']['janela_lembrete']
+          subscription_id: string
+          tipo_evento: Database['public']['Enums']['tipo_evento']
+          user_id: string
+        }
+        Insert: {
+          data_hora_evento: string
+          enviado_em?: string
+          evento_id: string
+          id?: string
+          janela: Database['public']['Enums']['janela_lembrete']
+          subscription_id: string
+          tipo_evento: Database['public']['Enums']['tipo_evento']
+          user_id: string
+        }
+        Update: {
+          data_hora_evento?: string
+          enviado_em?: string
+          evento_id?: string
+          id?: string
+          janela?: Database['public']['Enums']['janela_lembrete']
+          subscription_id?: string
+          tipo_evento?: Database['public']['Enums']['tipo_evento']
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'lembretes_push_enviados_subscription_id_fkey'
+            columns: ['subscription_id']
+            isOneToOne: false
+            referencedRelation: 'push_subscriptions'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       lembretes_dispensados: {
         Row: {
           dispensado_ate: string | null
@@ -315,12 +356,50 @@ export type Database = {
         }
         Relationships: []
       }
+      push_subscriptions: {
+        Row: {
+          auth_secret: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          user_id: string
+        }
+        Insert: {
+          auth_secret: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          user_id: string
+        }
+        Update: {
+          auth_secret?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      registrar_inscricao_push: {
+        Args: {
+          p_auth_secret: string
+          p_endpoint: string
+          p_p256dh: string
+        }
+        Returns: string
+      }
+      remover_inscricao_push: {
+        Args: { p_endpoint: string }
+        Returns: undefined
+      }
     }
     Enums: {
       janela_lembrete: '7d' | '24h'

@@ -18,14 +18,17 @@ import { TextField } from '@/components/ui/text-field'
 import { TextareaField } from '@/components/ui/textarea-field'
 import {
   useReminderSettings,
-  useSaveBrowserNotificationPreference,
   useSaveReminderSettings,
   useSentEmailReminders,
 } from '@/features/lembretes/hooks'
+import type { BrowserNotificationPermission } from '@/features/lembretes/notifications'
 import {
-  requestBrowserNotificationPermission,
-  type BrowserNotificationPermission,
-} from '@/features/lembretes/notifications'
+  disableWebPush,
+  enableWebPush,
+  getCurrentPushSubscription,
+  isInstalledPwa,
+  supportsWebPush,
+} from '@/features/lembretes/push-subscriptions'
 import { useNotificationPermission } from '@/features/lembretes/useNotificationPermission'
 import {
   reminderSettingsSchema,
@@ -70,46 +73,81 @@ const permissionLabels: Record<BrowserNotificationPermission, string> = {
 }
 
 function BrowserNotificationSettings() {
-  const settingsQuery = useReminderSettings()
-  const savePreference = useSaveBrowserNotificationPreference()
   const { permission, refreshPermission } = useNotificationPermission()
   const [isRequesting, setIsRequesting] = useState(false)
+  const [isChecking, setIsChecking] = useState(true)
+  const [isSubscribed, setIsSubscribed] = useState(false)
+  const [installed, setInstalled] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    setInstalled(isInstalledPwa())
+    void getCurrentPushSubscription()
+      .then((subscription) => {
+        if (active) setIsSubscribed(Boolean(subscription))
+      })
+      .catch(() => {
+        if (active) setIsSubscribed(false)
+      })
+      .finally(() => {
+        if (active) setIsChecking(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   async function handleEnable() {
     setIsRequesting(true)
     try {
-      const nextPermission = await requestBrowserNotificationPermission()
+      await enableWebPush()
+      setIsSubscribed(true)
       refreshPermission()
-      if (nextPermission !== 'granted') {
-        if (nextPermission === 'denied') {
-          toast.error(
-            'A permissão foi bloqueada. Altere-a nas configurações do navegador para ativar os avisos.',
-          )
-        }
-        return
+      toast.success('Notificações push ativadas neste dispositivo.')
+    } catch (error) {
+      refreshPermission()
+      if (
+        error instanceof Error &&
+        error.message.startsWith('PUSH_PERMISSION_')
+      ) {
+        toast.error('Permita as notificações nas configurações do navegador.')
+      } else if (
+        error instanceof Error &&
+        error.message === 'PUSH_REQUIRES_INSTALL'
+      ) {
+        toast.error(
+          'Instale o Zelo na Tela inicial para ativar no iPhone ou iPad.',
+        )
+      } else if (
+        error instanceof Error &&
+        error.message === 'PUSH_NOT_CONFIGURED'
+      ) {
+        toast.error('O Web Push ainda não foi configurado neste ambiente.')
+      } else {
+        toast.error('Não foi possível ativar o Web Push. Tente novamente.')
       }
-
-      await savePreference.mutateAsync(true)
-      toast.success('Notificações ativadas neste navegador.')
-    } catch {
-      toast.error('Não foi possível ativar as notificações. Tente novamente.')
     } finally {
       setIsRequesting(false)
     }
   }
 
   async function handleDisable() {
+    setIsRequesting(true)
     try {
-      await savePreference.mutateAsync(false)
-      toast.success('Notificações desativadas no Zelo.')
+      await disableWebPush()
+      setIsSubscribed(false)
+      toast.success('Notificações push desativadas neste dispositivo.')
     } catch {
-      toast.error('Não foi possível salvar a preferência. Tente novamente.')
+      toast.error(
+        'Não foi possível desativar as notificações. Tente novamente.',
+      )
+    } finally {
+      setIsRequesting(false)
     }
   }
 
-  const enabled =
-    settingsQuery.data?.notificacoes_ativas === true && permission === 'granted'
-  const isBusy = isRequesting || savePreference.isPending
+  const supported = supportsWebPush()
+  const isBusy = isRequesting || isChecking
 
   return (
     <section aria-labelledby="browser-notifications-title">
@@ -119,7 +157,7 @@ function BrowserNotificationSettings() {
             <Bell aria-hidden="true" size={22} />
           </span>
           <div>
-            <h3 id="browser-notifications-title">Notificações do navegador</h3>
+            <h3 id="browser-notifications-title">Notificações push</h3>
             <p>
               Permissão atual: <strong>{permissionLabels[permission]}</strong>
             </p>
@@ -128,79 +166,71 @@ function BrowserNotificationSettings() {
 
         <div className="notification-settings__copy">
           <p>
-            Antes de pedir permissão: o Zelo exibirá somente mensagens
-            genéricas, como “Você tem um compromisso de saúde em breve”. Elas
-            não incluem nomes, médicos, exames, locais ou preparo.
+            O Zelo envia uma notificação genérica, sem nomes, consultas, exames,
+            locais ou informações clínicas.
           </p>
           <p className="notification-settings__notice">
-            Os avisos dependem do navegador e são avaliados com o app aberto.
-            Com o Zelo fechado, não há garantia de recebimento por este canal;
-            nesta versão, somente o e-mail automático funciona em segundo plano.
+            Com o app instalado e a permissão concedida, o navegador pode
+            receber avisos mesmo com o Zelo fechado. O cron do Supabase verifica
+            lembretes de hora em hora, então o envio pode atrasar até cerca de
+            uma hora e depende do navegador e do sistema operacional.
           </p>
           <p className="notification-settings__privacy">
-            <ShieldCheck aria-hidden="true" size={17} />A prevenção de
-            duplicidade guarda neste navegador apenas identificadores
-            criptográficos, sem nomes ou dados clínicos.
+            <ShieldCheck aria-hidden="true" size={17} /> As inscrições ficam
+            protegidas no Supabase e são associadas a esta conta.
           </p>
         </div>
 
-        {settingsQuery.isLoading && (
+        {isChecking && (
           <LoadingStatus
             className="data-skeleton notification-settings__skeleton"
-            label="Carregando preferência"
+            label="Verificando notificações"
           />
         )}
 
-        {settingsQuery.isError && (
-          <div className="data-error" role="alert">
-            <p>Não foi possível carregar a preferência de notificações.</p>
-            <Button
-              onClick={() => void settingsQuery.refetch()}
-              variant="outline"
-            >
-              Tentar novamente
-            </Button>
-          </div>
-        )}
-
-        {settingsQuery.isSuccess && permission === 'unsupported' && (
+        {!supported && (
           <p className="notification-settings__status">
-            Este navegador não oferece notificações. Os lembretes dentro do app
-            continuam funcionando.
+            Este navegador não oferece Web Push. Use um navegador compatível.
           </p>
         )}
 
-        {settingsQuery.isSuccess && permission === 'denied' && (
+        {supported && permission === 'denied' && (
           <p className="notification-settings__status">
             A permissão está bloqueada. Para alterá-la, abra as configurações de
-            privacidade deste site no navegador. Os lembretes dentro do app
-            continuam funcionando.
+            privacidade deste site no navegador.
           </p>
         )}
 
-        {settingsQuery.isSuccess &&
-          permission !== 'unsupported' &&
+        {supported &&
+          !installed &&
+          /iPhone|iPad|iPod/.test(navigator.userAgent) && (
+            <p className="notification-settings__status">
+              No iPhone ou iPad, adicione o Zelo à Tela de Início e abra o app
+              instalado antes de ativar as notificações.
+            </p>
+          )}
+
+        {supported &&
           permission !== 'denied' &&
-          (enabled ? (
+          !isChecking &&
+          (isSubscribed ? (
             <Button
               disabled={isBusy}
-              loading={savePreference.isPending}
+              loading={isRequesting}
               onClick={() => void handleDisable()}
               variant="outline"
             >
               <BellOff aria-hidden="true" size={17} />
-              Desativar notificações
+              Desativar neste dispositivo
             </Button>
           ) : (
             <Button
               disabled={isBusy}
-              loading={isBusy}
+              loading={isRequesting}
               onClick={() => void handleEnable()}
             >
               <Bell aria-hidden="true" size={17} />
-              {permission === 'default'
-                ? 'Solicitar permissão e ativar'
-                : 'Ativar neste navegador'}
+              Ativar notificações push
             </Button>
           ))}
       </Card>

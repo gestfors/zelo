@@ -1,5 +1,5 @@
 import { Bell, Check, Clock3 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
@@ -18,6 +18,10 @@ function getWindowLabel(window: Reminder['window']) {
 
 export function ReminderBell() {
   const [isOpen, setIsOpen] = useState(false)
+  const [isPageVisible, setIsPageVisible] = useState(
+    () => document.visibilityState === 'visible',
+  )
+  const shownReminderKeys = useRef(new Set<string>())
   const remindersQuery = useActiveReminders()
   const patientsQuery = usePatients()
   const actionMutation = useReminderStateAction()
@@ -26,6 +30,28 @@ export function ReminderBell() {
   const patientNames = new Map(
     (patientsQuery.data ?? []).map((patient) => [patient.id, patient.nome]),
   )
+
+  useEffect(() => {
+    const updateVisibility = () =>
+      setIsPageVisible(document.visibilityState === 'visible')
+
+    document.addEventListener('visibilitychange', updateVisibility)
+    return () =>
+      document.removeEventListener('visibilitychange', updateVisibility)
+  }, [])
+
+  useEffect(() => {
+    if (!remindersQuery.isSuccess || !isPageVisible) return
+
+    const unseenReminders = reminders.filter(
+      (reminder) => !shownReminderKeys.current.has(reminder.key),
+    )
+    for (const reminder of reminders) {
+      shownReminderKeys.current.add(reminder.key)
+    }
+
+    if (unseenReminders.length > 0) setIsOpen(true)
+  }, [isPageVisible, reminders, remindersQuery.isSuccess])
 
   function runAction(reminder: Reminder, action: 'read' | 'snooze') {
     actionMutation.mutate(

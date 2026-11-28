@@ -2,6 +2,10 @@
 // @ts-ignore: Deno/Supabase Edge Functions resolvem módulos npm em tempo de execução.
 // deno-lint-ignore no-import-prefix
 import { createClient } from 'npm:@supabase/supabase-js@2'
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment -- Deno resolves npm: specifiers outside the Vite TypeScript project.
+// @ts-ignore: Supabase Edge Functions resolvem mÃ³dulos npm em tempo de execuÃ§Ã£o.
+// deno-lint-ignore no-import-prefix
+import webpush from 'npm:web-push@3.6.7'
 // deno-lint-ignore no-import-prefix
 import { SMTPClient } from 'https://deno.land/x/denomailer@1.6.0/mod.ts'
 
@@ -28,6 +32,13 @@ interface EventRow {
   data_hora: string
   lembrete_app: string
   pacientes: { nome: string }[] | null
+}
+
+interface PushSubscriptionRow {
+  id: string
+  endpoint: string
+  p256dh: string
+  auth_secret: string
 }
 
 const TZ = 'America/Sao_Paulo'
@@ -63,8 +74,45 @@ function escolherJanela(pref: string, horas: number): Janela | null {
   return pref === '7d' || pref === 'ambos' ? '7d' : null
 }
 
+function metadadosErroSeguro(error: unknown) {
+  if (!error || typeof error !== 'object') return { name: 'UnknownError' }
+
+  const metadata = error as Record<string, unknown>
+  const code = metadata.code
+  const responseCode = metadata.responseCode
+  const statusCode = metadata.statusCode
+
+  return {
+    name: error instanceof Error ? error.name : 'UnknownError',
+    ...(typeof code === 'string' && /^[A-Za-z0-9_-]{1,24}$/.test(code)
+      ? { code }
+      : {}),
+    ...(typeof responseCode === 'number' ? { responseCode } : {}),
+    ...(typeof statusCode === 'number' ? { statusCode } : {}),
+  }
+}
+
+function isAllowedPushEndpoint(endpoint: string) {
+  try {
+    const url = new URL(endpoint)
+    return (
+      url.protocol === 'https:' &&
+      [
+        'fcm.googleapis.com',
+        'fcmregistrations.googleapis.com',
+        'updates.push.services.mozilla.com',
+        'push.services.mozilla.com',
+        'web.push.apple.com',
+      ].includes(url.hostname.toLowerCase())
+    )
+  } catch {
+    return false
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.headers.get('x-cron-secret') !== Deno.env.get('CRON_SECRET')) {
+    console.error('Execução de lembretes recusada: segredo do cron inválido')
     return new Response('Não autorizado', { status: 401 })
   }
 
@@ -126,6 +174,9 @@ Deno.serve(async (req) => {
 
   let smtp: SMTPClient | null = null
   let enviados = 0
+  let falhasSmtp = 0
+  let pushesEnviados = 0
+  let falhasPush = 0
 
   for (const [userId, lista] of porUsuario) {
     const { data: cfg, error: configuracaoError } = await supabase
@@ -135,9 +186,126 @@ Deno.serve(async (req) => {
       .maybeSingle()
 
     if (configuracaoError) {
+      console.error('Falha ao consultar configurações de e-mail', {
+        code: configuracaoError.code,
+        message: configuracaoError.message,
+      })
       await smtp?.close()
       return new Response('Erro ao consultar configurações', { status: 500 })
     }
+    const { data: subscriptions, error: subscriptionsError } = await supabase
+      .from('push_subscriptions')
+      .select('id,endpoint,p256dh,auth_secret')
+      .eq('user_id', userId)
+
+    if (subscriptionsError) {
+      console.error('Falha ao consultar inscriÃ§Ãµes de Web Push', {
+        code: subscriptionsError.code,
+        message: subscriptionsError.message,
+      })
+      await smtp?.close()
+      return new Response('Erro ao consultar inscriÃ§Ãµes push', {
+        status: 500,
+      })
+    }
+
+    const vapidPublicKey = Deno.env.get('VAPID_PUBLIC_KEY')
+    const vapidPrivateKey = Deno.env.get('VAPID_PRIVATE_KEY')
+    const vapidSubject = Deno.env.get('VAPID_SUBJECT')
+    const readySubscriptions = (subscriptions ?? []).filter(
+      (subscription: PushSubscriptionRow) =>
+        isAllowedPushEndpoint(subscription.endpoint),
+    )
+
+    if (readySubscriptions.length > 0) {
+      if (!vapidPublicKey || !vapidPrivateKey || !vapidSubject) {
+        falhasPush += readySubscriptions.length * lista.length
+        console.error('Secrets VAPID nÃ£o configurados para Web Push')
+      } else {
+        for (const subscription of readySubscriptions as PushSubscriptionRow[]) {
+          for (const item of lista) {
+            const { error: reservationError } = await supabase
+              .from('lembretes_push_enviados')
+              .insert({
+                user_id: userId,
+                subscription_id: subscription.id,
+                tipo_evento: item.tipo,
+                evento_id: item.id,
+                janela: item.janela,
+                data_hora_evento: item.data_hora,
+              })
+
+            if (reservationError?.code === '23505') continue
+            if (reservationError) {
+              falhasPush += 1
+              console.error('Falha ao reservar envio de Web Push', {
+                code: reservationError.code,
+                message: reservationError.message,
+              })
+              continue
+            }
+
+            try {
+              await webpush.sendNotification(
+                {
+                  endpoint: subscription.endpoint,
+                  keys: {
+                    p256dh: subscription.p256dh,
+                    auth: subscription.auth_secret,
+                  },
+                },
+                JSON.stringify({ version: 1 }),
+                {
+                  TTL: 24 * 60 * 60,
+                  urgency: 'high',
+                  vapidDetails: {
+                    subject: vapidSubject,
+                    publicKey: vapidPublicKey,
+                    privateKey: vapidPrivateKey,
+                  },
+                },
+              )
+              pushesEnviados += 1
+            } catch (error) {
+              falhasPush += 1
+              const metadata = metadadosErroSeguro(error)
+              console.error('Falha ao enviar Web Push', metadata)
+              const statusCode = metadata.statusCode
+
+              if (statusCode === 404 || statusCode === 410) {
+                const { error: deleteSubscriptionError } = await supabase
+                  .from('push_subscriptions')
+                  .delete()
+                  .eq('id', subscription.id)
+                if (deleteSubscriptionError) {
+                  console.error('Falha ao remover inscriÃ§Ã£o push expirada', {
+                    code: deleteSubscriptionError.code,
+                    message: deleteSubscriptionError.message,
+                  })
+                }
+                continue
+              }
+
+              const { error: releaseError } = await supabase
+                .from('lembretes_push_enviados')
+                .delete()
+                .eq('subscription_id', subscription.id)
+                .eq('tipo_evento', item.tipo)
+                .eq('evento_id', item.id)
+                .eq('janela', item.janela)
+                .eq('data_hora_evento', item.data_hora)
+              if (releaseError) {
+                console.error('Falha ao liberar Web Push para nova tentativa', {
+                  code: releaseError.code,
+                  message: releaseError.message,
+                })
+              }
+            }
+          }
+        }
+      }
+    }
+
     if (!cfg?.email_lembretes_ativo) continue
     const [horaMinima = '09', minutoMinimo = '00'] = String(
       cfg.horario_lembrete ?? '09:00',
@@ -153,6 +321,10 @@ Deno.serve(async (req) => {
       const { data, error: usuarioError } =
         await supabase.auth.admin.getUserById(userId)
       if (usuarioError) {
+        console.error('Falha ao consultar destinatário de e-mail', {
+          code: usuarioError.code,
+          message: usuarioError.message,
+        })
         await smtp?.close()
         return new Response('Erro ao consultar destinatário', { status: 500 })
       }
@@ -172,33 +344,37 @@ Deno.serve(async (req) => {
       if (!error) {
         novos.push(i)
       } else if (error.code !== '23505') {
+        console.error('Falha ao registrar envio de lembrete', {
+          code: error.code,
+          message: error.message,
+        })
         await smtp?.close()
         return new Response('Erro ao registrar lembrete', { status: 500 })
       }
     }
     if (novos.length === 0) continue
 
-    smtp ??= new SMTPClient({
-      connection: {
-        hostname: Deno.env.get('SMTP_HOST')!,
-        port: Number(Deno.env.get('SMTP_PORT') ?? 465),
-        tls: true,
-        auth: {
-          username: Deno.env.get('SMTP_USER')!,
-          password: Deno.env.get('SMTP_PASS')!,
-        },
-      },
-    })
-
-    const linhas = novos
-      .sort((a, b) => a.data_hora.localeCompare(b.data_hora))
-      .map(
-        (i) =>
-          `• ${i.tipo === 'consulta' ? 'Consulta' : 'Exame'} — ${i.paciente} — ${fmtData(i.data_hora)}`,
-      )
-    const appUrl = Deno.env.get('APP_URL') ?? ''
-
     try {
+      smtp ??= new SMTPClient({
+        connection: {
+          hostname: Deno.env.get('SMTP_HOST')!,
+          port: Number(Deno.env.get('SMTP_PORT') ?? 465),
+          tls: true,
+          auth: {
+            username: Deno.env.get('SMTP_USER')!,
+            password: Deno.env.get('SMTP_PASS')!,
+          },
+        },
+      })
+
+      const linhas = novos
+        .sort((a, b) => a.data_hora.localeCompare(b.data_hora))
+        .map(
+          (i) =>
+            `• ${i.tipo === 'consulta' ? 'Consulta' : 'Exame'} — ${i.paciente} — ${fmtData(i.data_hora)}`,
+        )
+      const appUrl = Deno.env.get('APP_URL') ?? ''
+
       await smtp.send({
         from: Deno.env.get('SMTP_FROM')!,
         to: destino,
@@ -212,7 +388,13 @@ Deno.serve(async (req) => {
         ].join('\n'),
       })
       enviados += novos.length
-    } catch {
+    } catch (error) {
+      falhasSmtp += novos.length
+      console.error(
+        'Falha ao enviar lembrete por SMTP',
+        metadadosErroSeguro(error),
+      )
+
       for (const i of novos) {
         const { error } = await supabase
           .from('lembretes_email_enviados')
@@ -223,6 +405,10 @@ Deno.serve(async (req) => {
           .eq('janela', i.janela)
           .eq('data_hora_evento', i.data_hora)
         if (error) {
+          console.error('Falha ao liberar lembrete para nova tentativa', {
+            code: error.code,
+            message: error.message,
+          })
           await smtp.close()
           return new Response('Erro ao liberar envio para nova tentativa', {
             status: 500,
@@ -233,7 +419,13 @@ Deno.serve(async (req) => {
   }
 
   await smtp?.close()
-  return new Response(JSON.stringify({ enviados }), {
-    headers: { 'Content-Type': 'application/json' },
-  })
+  return new Response(
+    JSON.stringify({
+      enviados,
+      falhas_smtp: falhasSmtp,
+      push_enviados: pushesEnviados,
+      falhas_push: falhasPush,
+    }),
+    { headers: { 'Content-Type': 'application/json' } },
+  )
 })

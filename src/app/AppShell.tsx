@@ -18,7 +18,7 @@ import { toast } from 'sonner'
 import { LoadingStatus } from '@/components/ui/loading-status'
 import { useAuth } from '@/features/auth/AuthContext'
 import { ReminderBell } from '@/features/lembretes/ReminderBell'
-import { ReminderNotificationRuntime } from '@/features/lembretes/ReminderNotificationRuntime'
+import { disableWebPush } from '@/features/lembretes/push-subscriptions'
 import { useUserProfile } from '@/features/perfil/hooks'
 
 interface NavigationItem {
@@ -115,6 +115,11 @@ export function AppShell() {
   async function handleSignOut() {
     setIsSigningOut(true)
     try {
+      try {
+        await disableWebPush()
+      } catch {
+        // Still sign out if push cleanup is temporarily unavailable.
+      }
       const succeeded = await signOut()
       if (!succeeded) {
         toast.error('Não foi possível sair agora. Tente novamente.')
@@ -215,8 +220,6 @@ export function AppShell() {
           </Suspense>
         </main>
       </div>
-
-      <ReminderNotificationRuntime />
 
       <nav aria-label="Navegação principal" className="mobile-nav">
         <div className="mobile-nav-track">
