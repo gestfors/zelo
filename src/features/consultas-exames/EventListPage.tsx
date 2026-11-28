@@ -100,9 +100,12 @@ export function EventListPage({ kind }: EventListPageProps) {
   }
 
   return (
-    <section>
+    <section className={`event-list-page event-list-page--${kind}`}>
       <header className="page-heading data-page-heading">
         <div>
+          <span className="event-list-eyebrow">
+            {kind === 'consulta' ? 'Agenda da família' : 'Preparo e resultados'}
+          </span>
           <h1>{title}</h1>
           <p>
             {kind === 'consulta'
@@ -154,6 +157,7 @@ export function EventListPage({ kind }: EventListPageProps) {
         <Button
           className="event-filters__reset"
           onClick={clearFilters}
+          disabled={!patientId && !status && !from && !to}
           variant="ghost"
         >
           Limpar filtros
@@ -237,21 +241,33 @@ export function EventListPage({ kind }: EventListPageProps) {
       {dateRangeValid &&
         eventsQuery.isSuccess &&
         eventsQuery.data.length > 0 && (
-          <div
-            aria-label={`Lista de ${title.toLocaleLowerCase('pt-BR')}`}
-            className="event-list"
-          >
-            {eventsQuery.data.map((item) => (
-              <EventListItem
-                event={item}
-                key={`${item.kind}-${item.record.id}`}
-                patientName={
-                  patientNames.get(item.record.paciente_id) ??
-                  'Paciente arquivado'
-                }
-              />
-            ))}
-          </div>
+          <>
+            <p className="event-list__count" role="status">
+              {eventsQuery.data.length}{' '}
+              {kind === 'consulta'
+                ? eventsQuery.data.length === 1
+                  ? 'consulta encontrada'
+                  : 'consultas encontradas'
+                : eventsQuery.data.length === 1
+                  ? 'exame encontrado'
+                  : 'exames encontrados'}
+            </p>
+            <div
+              aria-label={`Lista de ${title.toLocaleLowerCase('pt-BR')}`}
+              className="event-list"
+            >
+              {eventsQuery.data.map((item) => (
+                <EventListItem
+                  event={item}
+                  key={`${item.kind}-${item.record.id}`}
+                  patientName={
+                    patientNames.get(item.record.paciente_id) ??
+                    'Paciente arquivado'
+                  }
+                />
+              ))}
+            </div>
+          </>
         )}
 
       <EventFormDialog

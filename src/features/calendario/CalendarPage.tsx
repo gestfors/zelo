@@ -144,6 +144,7 @@ export function CalendarPage() {
   const [month, setMonth] = useState(getLocalMonth())
   const [patientId, setPatientId] = useState('')
   const [selectedEvent, setSelectedEvent] = useState<EventRecord | null>(null)
+  const today = toDateTimeLocal(new Date().toISOString()).slice(0, 10)
   const monthRange = useMemo(() => getLocalMonthRange(month), [month])
   const gridDates = useMemo(() => getMonthGridDates(month), [month])
   const filters = {
@@ -212,6 +213,7 @@ export function CalendarPage() {
     <section className="calendar-page">
       <header className="page-heading data-page-heading">
         <div>
+          <span className="calendar-eyebrow">Visão da família</span>
           <h1>Calendário</h1>
           <p>Consulte os compromissos da família por mês e paciente.</p>
         </div>
@@ -307,11 +309,14 @@ export function CalendarPage() {
                 return (
                   <div
                     aria-label={`${formatDateWithWeekday(date)}${dayEvents.length ? `, ${dayEvents.length} compromissos` : ''}`}
-                    className={
-                      isCurrentMonth
-                        ? 'calendar-day'
-                        : 'calendar-day calendar-day--outside'
-                    }
+                    aria-current={date === today ? 'date' : undefined}
+                    className={[
+                      'calendar-day',
+                      !isCurrentMonth && 'calendar-day--outside',
+                      date === today && 'calendar-day--today',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
                     key={date}
                   >
                     <span className="calendar-day__number">
@@ -357,6 +362,12 @@ export function CalendarPage() {
             <h2 id="calendar-agenda-heading">
               Agenda de {formatLocalMonth(month)}
             </h2>
+            <p className="calendar-agenda__count" role="status">
+              {events.length}{' '}
+              {events.length === 1
+                ? 'compromisso no mês'
+                : 'compromissos no mês'}
+            </p>
             {agendaDays.length > 0 ? (
               <div className="calendar-agenda__days">
                 {agendaDays.map(({ date, events: dayEvents }) => (

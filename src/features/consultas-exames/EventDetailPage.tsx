@@ -218,7 +218,7 @@ export function EventDetailPage({ eventId, kind }: EventDetailPageProps) {
   const fields = detailFields(kind, record)
 
   return (
-    <section>
+    <section className={`event-detail-page event-detail-page--${kind}`}>
       <Link
         className="back-link"
         to={kind === 'consulta' ? '/consultas' : '/exames'}

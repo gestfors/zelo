@@ -154,7 +154,15 @@ function PreviewGroup({
 }) {
   return (
     <section className="pdf-preview-group">
-      {showPatientName && <h3>Paciente: {group.patientName}</h3>}
+      {showPatientName && (
+        <h3>
+          <span>Paciente: {group.patientName}</span>
+          <span className="pdf-preview-group__count">
+            {group.events.length}{' '}
+            {group.events.length === 1 ? 'registro' : 'registros'}
+          </span>
+        </h3>
+      )}
       <div className="pdf-preview-table-wrap">
         <table className="pdf-preview-table">
           <thead>
@@ -239,6 +247,10 @@ export function PdfMonthlyPage() {
   const isLoading = patientsQuery.isLoading || scheduleQuery.isLoading
   const hasError = patientsQuery.isError || scheduleQuery.isError
   const hasEvents = events.length > 0
+  const consultationCount = events.filter(
+    (event) => event.kind === 'consulta',
+  ).length
+  const examCount = events.length - consultationCount
   const whatsAppHref = `https://wa.me/?text=${encodeURIComponent(buildWhatsAppMessage(monthLabel))}`
   const [isGenerating, setIsGenerating] = useState(false)
   const [generationError, setGenerationError] = useState('')
@@ -299,12 +311,21 @@ export function PdfMonthlyPage() {
 
   return (
     <section className="pdf-monthly-page">
-      <header className="page-heading">
-        <h1>PDF mensal</h1>
-        <p>Prepare uma agenda mensal para consultar ou compartilhar.</p>
+      <header className="page-heading pdf-monthly-heading">
+        <div>
+          <span className="pdf-monthly-heading__eyebrow">
+            Agenda para levar
+          </span>
+          <h1>PDF mensal</h1>
+          <p>Prepare uma agenda mensal para consultar ou compartilhar.</p>
+        </div>
       </header>
 
       <Card className="pdf-monthly-controls">
+        <header className="pdf-monthly-controls__header">
+          <h2>Escolha o período e o paciente</h2>
+          <p>A prévia e o arquivo vão seguir estes filtros.</p>
+        </header>
         <SelectField
           label="Mês"
           onChange={(event) => handleMonthChange(event.target.value)}
@@ -364,7 +385,28 @@ export function PdfMonthlyPage() {
                   {monthLabel} · {patientLabel}
                 </p>
               </div>
-              <span>{events.length} eventos</span>
+              <div
+                aria-label="Resumo da agenda"
+                className="pdf-monthly-preview__stats"
+                role="group"
+              >
+                <span>
+                  <strong>{events.length}</strong>
+                  <small>
+                    {events.length === 1 ? 'compromisso' : 'compromissos'}
+                  </small>
+                </span>
+                <span>
+                  <strong>{consultationCount}</strong>
+                  <small>
+                    {consultationCount === 1 ? 'consulta' : 'consultas'}
+                  </small>
+                </span>
+                <span>
+                  <strong>{examCount}</strong>
+                  <small>{examCount === 1 ? 'exame' : 'exames'}</small>
+                </span>
+              </div>
             </header>
             {!selectedPatientId && (
               <p className="pdf-monthly-preview__group-note">

@@ -164,6 +164,7 @@ export function HomePage() {
     <section className="dashboard-page">
       <header className="page-heading data-page-heading">
         <div>
+          <span className="dashboard-eyebrow">Seu espaço de cuidado</span>
           <h1>Dashboard</h1>
           <p>Um lugar tranquilo para acompanhar a saúde de quem você ama.</p>
         </div>

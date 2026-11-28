@@ -593,20 +593,47 @@ export function UserDataExportSettings() {
 export function SettingsPage() {
   return (
     <section className="settings-page">
-      <header className="page-heading">
+      <header className="page-heading settings-page__heading">
+        <span className="settings-page__eyebrow">Preferências da família</span>
         <h1>Configurações</h1>
         <p>Preferências do aplicativo e dados da sua família.</p>
       </header>
 
-      <h2 className="settings-page__section-title">Dados e privacidade</h2>
-      <UserDataExportSettings />
-      <h2 className="settings-page__section-title">Lembretes</h2>
-      <WhatsAppTemplateSettings />
-      <BrowserNotificationSettings />
-      <EmailReminderSettings />
-      <SentEmailHistory />
-      <h2 className="settings-page__section-title">Aplicativo</h2>
-      <PwaInstallSettings />
+      <section
+        aria-labelledby="settings-data-heading"
+        className="settings-page__group"
+      >
+        <h2 className="settings-page__section-title" id="settings-data-heading">
+          Dados e privacidade
+        </h2>
+        <UserDataExportSettings />
+      </section>
+
+      <section
+        aria-labelledby="settings-reminders-heading"
+        className="settings-page__group"
+      >
+        <h2
+          className="settings-page__section-title"
+          id="settings-reminders-heading"
+        >
+          Lembretes
+        </h2>
+        <WhatsAppTemplateSettings />
+        <BrowserNotificationSettings />
+        <EmailReminderSettings />
+        <SentEmailHistory />
+      </section>
+
+      <section
+        aria-labelledby="settings-app-heading"
+        className="settings-page__group"
+      >
+        <h2 className="settings-page__section-title" id="settings-app-heading">
+          Aplicativo
+        </h2>
+        <PwaInstallSettings />
+      </section>
     </section>
   )
 }

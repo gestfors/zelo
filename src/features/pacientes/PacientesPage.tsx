@@ -99,9 +99,10 @@ export function PacientesPage() {
     : 'Reativar paciente?'
 
   return (
-    <section>
+    <section className="patient-page">
       <header className="page-heading data-page-heading">
         <div>
+          <span className="patient-page__eyebrow">Rede de cuidado</span>
           <h1>Pacientes</h1>
           <p>Cadastre e mantenha os dados de quem você acompanha.</p>
         </div>
@@ -181,71 +182,79 @@ export function PacientesPage() {
       )}
 
       {patientsQuery.isSuccess && filteredPatients.length > 0 && (
-        <div aria-label="Lista de pacientes" className="patient-list">
-          {filteredPatients.map((patient) => (
-            <Card className="patient-card" key={patient.id}>
-              <div aria-hidden="true" className="patient-avatar">
-                {initials(patient.nome)}
-              </div>
-              <div className="patient-card__main">
-                <div className="patient-card__name-row">
-                  <h2>{patient.nome}</h2>
-                  <Badge variant={patient.ativo ? 'success' : 'neutral'}>
-                    {patient.ativo ? 'Ativo' : 'Arquivado'}
-                  </Badge>
+        <>
+          <p className="patient-page__count" role="status">
+            {filteredPatients.length}{' '}
+            {filteredPatients.length === 1
+              ? 'paciente encontrado'
+              : 'pacientes encontrados'}
+          </p>
+          <div aria-label="Lista de pacientes" className="patient-list">
+            {filteredPatients.map((patient) => (
+              <Card className="patient-card" key={patient.id}>
+                <div aria-hidden="true" className="patient-avatar">
+                  {initials(patient.nome)}
                 </div>
-                <p className="patient-card__meta">
-                  <span
-                    aria-label="Cor de identificação"
-                    className="patient-color-swatch"
-                    style={{
-                      backgroundColor: /^#[\da-f]{6}$/i.test(patient.cor)
-                        ? patient.cor
-                        : 'var(--primary)',
-                    }}
-                  />
-                  {patient.data_nascimento
-                    ? `Nascimento: ${formatDateOnly(patient.data_nascimento)}`
-                    : 'Data de nascimento não informada'}
-                  {patient.convenio && ` · ${patient.convenio}`}
-                </p>
-                {patient.telefone && (
+                <div className="patient-card__main">
+                  <div className="patient-card__name-row">
+                    <h2>{patient.nome}</h2>
+                    <Badge variant={patient.ativo ? 'success' : 'neutral'}>
+                      {patient.ativo ? 'Ativo' : 'Arquivado'}
+                    </Badge>
+                  </div>
                   <p className="patient-card__meta">
-                    Telefone: +{patient.telefone}
+                    <span
+                      aria-label="Cor de identificação"
+                      className="patient-color-swatch"
+                      style={{
+                        backgroundColor: /^#[\da-f]{6}$/i.test(patient.cor)
+                          ? patient.cor
+                          : 'var(--primary)',
+                      }}
+                    />
+                    {patient.data_nascimento
+                      ? `Nascimento: ${formatDateOnly(patient.data_nascimento)}`
+                      : 'Data de nascimento não informada'}
+                    {patient.convenio && ` · ${patient.convenio}`}
                   </p>
-                )}
-              </div>
-              <div className="patient-card__actions">
-                <Button
-                  aria-label={`Editar ${patient.nome}`}
-                  onClick={() => openEditForm(patient)}
-                  size="small"
-                  variant="outline"
-                >
-                  <Pencil aria-hidden="true" size={16} />
-                  Editar
-                </Button>
-                <Button
-                  aria-label={
-                    patient.ativo
-                      ? `Arquivar ${patient.nome}`
-                      : `Reativar ${patient.nome}`
-                  }
-                  onClick={() => setChangingStatus(patient)}
-                  size="small"
-                  variant="ghost"
-                >
-                  {patient.ativo ? (
-                    <Archive aria-hidden="true" size={16} />
-                  ) : (
-                    <ArchiveRestore aria-hidden="true" size={16} />
+                  {patient.telefone && (
+                    <p className="patient-card__meta">
+                      Telefone: +{patient.telefone}
+                    </p>
                   )}
-                  {patient.ativo ? 'Arquivar' : 'Reativar'}
-                </Button>
-              </div>
-            </Card>
-          ))}
-        </div>
+                </div>
+                <div className="patient-card__actions">
+                  <Button
+                    aria-label={`Editar ${patient.nome}`}
+                    onClick={() => openEditForm(patient)}
+                    size="small"
+                    variant="outline"
+                  >
+                    <Pencil aria-hidden="true" size={16} />
+                    Editar
+                  </Button>
+                  <Button
+                    aria-label={
+                      patient.ativo
+                        ? `Arquivar ${patient.nome}`
+                        : `Reativar ${patient.nome}`
+                    }
+                    onClick={() => setChangingStatus(patient)}
+                    size="small"
+                    variant="ghost"
+                  >
+                    {patient.ativo ? (
+                      <Archive aria-hidden="true" size={16} />
+                    ) : (
+                      <ArchiveRestore aria-hidden="true" size={16} />
+                    )}
+                    {patient.ativo ? 'Arquivar' : 'Reativar'}
+                  </Button>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </>
       )}
 
       <PatientFormDialog
