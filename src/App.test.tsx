@@ -1,0 +1,72 @@
+import { render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter, useLocation } from 'react-router-dom'
+import { describe, expect, it, vi } from 'vitest'
+import App from './App'
+import { AuthContext, type AuthContextValue } from './features/auth/AuthContext'
+
+const authenticated: AuthContextValue = {
+  status: 'authenticated',
+  session: null,
+  signOut: vi.fn().mockResolvedValue(true),
+}
+
+const unauthenticated: AuthContextValue = {
+  status: 'unauthenticated',
+  session: null,
+  signOut: vi.fn().mockResolvedValue(true),
+}
+
+function CurrentPath() {
+  const { pathname } = useLocation()
+  return <output data-testid="current-path">{pathname}</output>
+}
+
+function renderApp(initialPath: string, auth: AuthContextValue) {
+  return render(
+    <AuthContext.Provider value={auth}>
+      <MemoryRouter initialEntries={[initialPath]}>
+        <App />
+        <CurrentPath />
+      </MemoryRouter>
+    </AuthContext.Provider>,
+  )
+}
+
+describe('App routes and authentication', () => {
+  it('redirects protected pages to login when there is no session', async () => {
+    renderApp('/consultas', unauthenticated)
+
+    await waitFor(() => {
+      expect(screen.getByTestId('current-path')).toHaveTextContent('/login')
+    })
+    expect(
+      screen.getByRole('heading', { name: 'Acesse o Zelo' }),
+    ).toBeInTheDocument()
+  })
+
+  it('renders the requested placeholder for an authenticated user', () => {
+    renderApp('/pdf', authenticated)
+
+    expect(screen.getByRole('heading', { name: 'PDF' })).toBeInTheDocument()
+    expect(
+      screen.getAllByRole('navigation', { name: 'Navegação principal' }),
+    ).toHaveLength(2)
+  })
+
+  it('does not expose public account registration', () => {
+    renderApp('/login', unauthenticated)
+
+    expect(
+      screen.getByRole('heading', { name: 'Acesse o Zelo' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /criar conta/i })).toBeNull()
+  })
+
+  it('keeps the design showcase available only in development', () => {
+    renderApp('/__dev/design-system', authenticated)
+
+    expect(
+      screen.getByRole('heading', { name: 'Design system' }),
+    ).toBeInTheDocument()
+  })
+})

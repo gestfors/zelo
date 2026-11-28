@@ -1,0 +1,1773 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Referência visual do design system do Zelo."
+    />
+    <meta name="theme-color" content="#faf9f6" />
+    <title>Zelo — design system</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family:
+          'Plus Jakarta Sans Variable',
+          'Plus Jakarta Sans',
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+
+        --background: #faf9f6;
+        --foreground: #293431;
+        --card: #ffffff;
+        --muted-foreground: #68736f;
+        --muted: #f1f2ef;
+        --primary: #b14333;
+        --primary-hover: #963a2d;
+        --primary-foreground: #ffffff;
+        --brand-coral: #e06853;
+        --brand-coral-soft: #f9e8e4;
+        --secondary: #eef3f0;
+        --sage: #a8c5b8;
+        --border: #e5e8e5;
+        --input-border: #87938d;
+        --ring: #b14333;
+        --success: #477a62;
+        --success-foreground: #365b47;
+        --success-background: #eaf3ed;
+        --warning: #a66a20;
+        --warning-foreground: #825014;
+        --warning-background: #fff4dd;
+        --destructive: #b5473b;
+        --destructive-background: #fcebe8;
+        --info: #365b47;
+        --disabled-background: #e9ece9;
+        --disabled-foreground: #53605a;
+        --radius: 12px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 1.5rem;
+      }
+
+      ::-webkit-scrollbar {
+        width: 0.7rem;
+        height: 0.7rem;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        border: 3px solid var(--background);
+        border-radius: 999px;
+        background: var(--sage);
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        background: var(--background);
+        color: var(--foreground);
+        font-size: 16px;
+        line-height: 1.55;
+      }
+
+      ::selection {
+        background: var(--brand-coral-soft);
+        color: var(--foreground);
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--ring);
+        outline-offset: 3px;
+      }
+
+      a {
+        color: inherit;
+        text-underline-offset: 0.2em;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button {
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .ds-shell {
+        min-height: 100vh;
+      }
+
+      .ds-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        min-height: 76px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+        padding: 0.9rem clamp(1.25rem, 4vw, 3.5rem);
+        border-bottom: 1px solid var(--border);
+        background: var(--background);
+      }
+
+      .ds-brand {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 0.75rem;
+        text-decoration: none;
+      }
+
+      .ds-wordmark {
+        font-size: 1.55rem;
+        font-weight: 750;
+        letter-spacing: -0.075em;
+        line-height: 1;
+      }
+
+      .ds-brand-caption {
+        color: var(--muted-foreground);
+        font-size: 0.8rem;
+      }
+
+      .ds-topbar-note {
+        max-width: 45ch;
+        margin: 0;
+        color: var(--muted-foreground);
+        font-size: 0.82rem;
+        text-align: right;
+      }
+
+      .ds-layout {
+        display: grid;
+        width: min(100%, 1500px);
+        grid-template-columns: 220px minmax(0, 1fr);
+        gap: clamp(2rem, 4vw, 4.5rem);
+        margin-inline: auto;
+        padding: 2rem clamp(1.25rem, 4vw, 3.5rem) 4rem;
+      }
+
+      .ds-index {
+        position: sticky;
+        top: 104px;
+        align-self: start;
+        max-height: calc(100vh - 124px);
+        overflow: auto;
+        padding: 0.8rem 0;
+        scrollbar-color: var(--sage) transparent;
+        scrollbar-width: thin;
+      }
+
+      .ds-index-title {
+        margin: 0 0 0.8rem 0.75rem;
+        color: var(--muted-foreground);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .ds-index nav {
+        display: grid;
+        gap: 0.25rem;
+      }
+
+      .ds-index a {
+        min-height: 42px;
+        padding: 0.65rem 0.75rem;
+        border-radius: 9px;
+        color: var(--muted-foreground);
+        font-size: 0.87rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition:
+          background-color 150ms ease,
+          color 150ms ease;
+      }
+
+      .ds-index a:hover,
+      .ds-index a:focus-visible {
+        background: var(--secondary);
+        color: var(--foreground);
+      }
+
+      .ds-content {
+        width: min(100%, 1020px);
+        min-width: 0;
+        margin-inline: auto;
+      }
+
+      .ds-hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(170px, 220px);
+        align-items: end;
+        gap: 2rem;
+        padding: clamp(1.75rem, 5vw, 3.5rem);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        background:
+          radial-gradient(
+            ellipse at 92% 10%,
+            var(--brand-coral-soft) 0,
+            transparent 40%
+          ),
+          var(--card);
+        box-shadow: 0 14px 36px rgb(41 52 49 / 5%);
+      }
+
+      .ds-hero h1 {
+        max-width: 18ch;
+        margin: 0;
+        font-size: clamp(2rem, 4.2vw, 3.2rem);
+        font-weight: 700;
+        letter-spacing: -0.055em;
+        line-height: 1.08;
+      }
+
+      .ds-hero p {
+        max-width: 60ch;
+        margin: 1rem 0 0;
+        color: var(--muted-foreground);
+        font-size: 1rem;
+      }
+
+      .ds-hero-mark {
+        display: grid;
+        min-height: 144px;
+        place-items: center;
+        border: 1px solid rgb(177 67 51 / 14%);
+        border-radius: 16px;
+        background: rgb(249 232 228 / 72%);
+        color: var(--primary);
+        text-align: center;
+      }
+
+      .ds-hero-mark strong {
+        display: block;
+        font-size: 2.45rem;
+        font-weight: 750;
+        letter-spacing: -0.08em;
+        line-height: 1;
+      }
+
+      .ds-hero-mark span {
+        display: block;
+        margin-top: 0.6rem;
+        color: var(--foreground);
+        font-size: 0.76rem;
+      }
+
+      .ds-section {
+        padding: 3rem 0;
+        border-bottom: 1px solid var(--border);
+        scroll-margin-top: 100px;
+      }
+
+      .ds-section-heading {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .ds-section-heading h2 {
+        margin: 0;
+        font-size: clamp(1.45rem, 3vw, 1.85rem);
+        font-weight: 700;
+        letter-spacing: -0.045em;
+        line-height: 1.2;
+      }
+
+      .ds-section-heading p {
+        max-width: 50ch;
+        margin: 0.45rem 0 0;
+        color: var(--muted-foreground);
+        font-size: 0.9rem;
+      }
+
+      .ds-source {
+        flex: 0 0 auto;
+        color: var(--muted-foreground);
+        font-size: 0.76rem;
+        text-decoration-color: var(--sage);
+      }
+
+      .ds-principles {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.5rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .ds-principles li {
+        padding: 0.25rem 1rem 0.25rem 0;
+        border-right: 1px solid var(--border);
+      }
+
+      .ds-principles li:last-child {
+        border: 0;
+      }
+
+      .ds-principles strong {
+        display: block;
+        font-size: 1rem;
+        font-weight: 700;
+      }
+
+      .ds-principles span {
+        display: block;
+        margin-top: 0.35rem;
+        color: var(--muted-foreground);
+        font-size: 0.84rem;
+      }
+
+      .ds-color-group + .ds-color-group {
+        margin-top: 2rem;
+      }
+
+      .ds-color-group h3,
+      .ds-subheading {
+        margin: 0 0 0.8rem;
+        font-size: 0.95rem;
+        font-weight: 700;
+      }
+
+      .ds-color-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.8rem;
+      }
+
+      .ds-color {
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--card);
+      }
+
+      .ds-color-surface {
+        min-height: 72px;
+        background: var(--swatch);
+      }
+
+      .ds-color-meta {
+        display: grid;
+        gap: 0.15rem;
+        padding: 0.75rem 0.85rem 0.85rem;
+      }
+
+      .ds-color-meta strong {
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      .ds-color-meta code {
+        color: var(--muted-foreground);
+        font-family: ui-monospace, 'Cascadia Code', 'Segoe UI Mono', monospace;
+        font-size: 0.7rem;
+      }
+
+      .ds-contrast-list {
+        display: grid;
+        gap: 0.65rem;
+      }
+
+      .ds-contrast-row {
+        display: grid;
+        grid-template-columns: minmax(150px, 1fr) minmax(120px, 0.8fr) auto;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.8rem 0;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.82rem;
+      }
+
+      .ds-contrast-sample {
+        padding: 0.45rem 0.65rem;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        font-weight: 650;
+      }
+
+      .ds-ratio {
+        min-width: 74px;
+        padding: 0.3rem 0.5rem;
+        border-radius: 999px;
+        background: var(--success-background);
+        color: var(--success-foreground);
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-align: center;
+      }
+
+      .ds-ratio--accent {
+        background: var(--warning-background);
+        color: var(--warning-foreground);
+      }
+
+      .ds-type-grid {
+        display: grid;
+        gap: 0;
+      }
+
+      .ds-type-row {
+        display: grid;
+        grid-template-columns: minmax(150px, 0.65fr) minmax(0, 1.35fr);
+        align-items: baseline;
+        gap: 1.5rem;
+        padding: 1.1rem 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .ds-type-meta {
+        display: grid;
+        gap: 0.25rem;
+      }
+
+      .ds-type-meta strong {
+        font-size: 0.82rem;
+      }
+
+      .ds-type-meta code {
+        color: var(--muted-foreground);
+        font-family: ui-monospace, 'Cascadia Code', 'Segoe UI Mono', monospace;
+        font-size: 0.7rem;
+      }
+
+      .ds-type-sample {
+        margin: 0;
+      }
+
+      .ds-type-display {
+        font-size: clamp(1.75rem, 3vw, 2.35rem);
+        font-weight: 700;
+        letter-spacing: -0.055em;
+        line-height: 1.18;
+      }
+
+      .ds-type-title {
+        font-size: 1.15rem;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        line-height: 1.3;
+      }
+
+      .ds-type-body {
+        max-width: 65ch;
+        font-size: 1rem;
+        line-height: 1.55;
+      }
+
+      .ds-type-label {
+        color: var(--muted-foreground);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .ds-layout-demo {
+        display: grid;
+        min-height: 210px;
+        grid-template-columns: 170px minmax(0, 1fr);
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--card);
+      }
+
+      .ds-layout-sidebar {
+        padding: 1rem;
+        border-right: 1px solid var(--border);
+        background: var(--card);
+      }
+
+      .ds-layout-sidebar span,
+      .ds-layout-main span {
+        display: block;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
+        font-weight: 650;
+      }
+
+      .ds-layout-nav {
+        display: grid;
+        gap: 0.4rem;
+        margin-top: 1rem;
+      }
+
+      .ds-layout-nav i {
+        display: block;
+        height: 24px;
+        border-radius: 6px;
+        background: var(--muted);
+      }
+
+      .ds-layout-nav i:first-child {
+        background: var(--brand-coral-soft);
+      }
+
+      .ds-layout-nav a {
+        display: block;
+        min-height: 36px;
+        padding: 0.45rem 0.6rem;
+        border-radius: 7px;
+        color: var(--muted-foreground);
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      .ds-layout-nav a:hover {
+        background: var(--muted);
+        color: var(--foreground);
+      }
+
+      .ds-layout-nav a[aria-current='page'] {
+        background: var(--brand-coral-soft);
+        color: var(--foreground);
+        font-weight: 700;
+      }
+
+      .ds-layout-main {
+        padding: 1rem;
+      }
+
+      .ds-layout-content {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+        margin-top: 1rem;
+      }
+
+      .ds-layout-content i {
+        display: block;
+        min-height: 82px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--background);
+      }
+
+      .ds-layout-notes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-top: 1rem;
+      }
+
+      .ds-note-chip {
+        padding: 0.35rem 0.65rem;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--card);
+        color: var(--muted-foreground);
+        font-size: 0.73rem;
+      }
+
+      .ds-radius-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+        margin-top: 1.5rem;
+      }
+
+      .ds-radius-sample {
+        display: grid;
+        min-height: 82px;
+        place-items: center;
+        border: 1px solid var(--border);
+        background: var(--secondary);
+        color: var(--foreground);
+        font-size: 0.78rem;
+        font-weight: 650;
+      }
+
+      .ds-radius-sample--control {
+        border-radius: 8px;
+      }
+
+      .ds-radius-sample--card {
+        border-radius: var(--radius);
+      }
+
+      .ds-radius-sample--dialog {
+        border-radius: 16px;
+      }
+
+      .ds-components {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+      }
+
+      .ds-component {
+        min-width: 0;
+        padding: 1.25rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--card);
+      }
+
+      .ds-component h3 {
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 700;
+      }
+
+      .ds-component > p {
+        margin: 0.4rem 0 1rem;
+        color: var(--muted-foreground);
+        font-size: 0.8rem;
+      }
+
+      .ds-button-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      .ds-button {
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        padding: 0.65rem 0.95rem;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        color: var(--foreground);
+        cursor: default;
+        font-size: 0.8rem;
+        font-weight: 700;
+        line-height: 1.2;
+        transition:
+          background-color 150ms ease,
+          box-shadow 150ms ease,
+          transform 100ms ease;
+      }
+
+      .ds-button:hover {
+        box-shadow: 0 2px 6px rgb(41 52 49 / 12%);
+      }
+
+      .ds-button:active {
+        transform: translateY(1px);
+      }
+
+      .ds-button--primary {
+        background: var(--primary);
+        color: var(--primary-foreground);
+      }
+
+      .ds-button--primary:hover {
+        background: var(--primary-hover);
+      }
+
+      .ds-button--secondary {
+        background: var(--secondary);
+      }
+
+      .ds-button--outline {
+        border-color: var(--input-border);
+        background: var(--card);
+      }
+
+      .ds-button--ghost {
+        background: transparent;
+      }
+
+      .ds-button--destructive {
+        background: var(--destructive);
+        color: var(--primary-foreground);
+      }
+
+      .ds-button:disabled {
+        border-color: var(--border);
+        background: var(--disabled-background);
+        color: var(--disabled-foreground);
+        cursor: not-allowed;
+        box-shadow: none;
+        transform: none;
+      }
+
+      .ds-spinner {
+        width: 14px;
+        height: 14px;
+        border: 2px solid currentColor;
+        border-right-color: transparent;
+        border-radius: 50%;
+        animation: ds-spin 850ms linear infinite;
+      }
+
+      @keyframes ds-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .ds-status-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+      }
+
+      .ds-status {
+        display: inline-flex;
+        min-height: 30px;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.3rem 0.65rem;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 700;
+      }
+
+      .ds-status::before {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+        content: '';
+      }
+
+      .ds-status--neutral {
+        border-color: var(--border);
+        background: var(--muted);
+      }
+
+      .ds-status--success {
+        background: var(--success-background);
+        color: var(--success-foreground);
+      }
+
+      .ds-status--warning {
+        background: var(--warning-background);
+        color: var(--warning-foreground);
+      }
+
+      .ds-status--error {
+        background: var(--destructive-background);
+        color: var(--destructive);
+      }
+
+      .ds-status--info {
+        background: var(--secondary);
+        color: var(--info);
+      }
+
+      .ds-field-stack {
+        display: grid;
+        gap: 1rem;
+      }
+
+      .ds-field label {
+        display: block;
+        margin-bottom: 0.4rem;
+        font-size: 0.82rem;
+        font-weight: 650;
+      }
+
+      .ds-input {
+        display: block;
+        width: 100%;
+        min-height: 46px;
+        padding: 0.65rem 0.8rem;
+        border: 1px solid var(--input-border);
+        border-radius: 8px;
+        background: var(--card);
+        color: var(--foreground);
+      }
+
+      .ds-input::placeholder {
+        color: var(--muted-foreground);
+        opacity: 1;
+      }
+
+      .ds-input:focus {
+        border-color: var(--primary);
+        outline: 3px solid var(--ring);
+        outline-offset: 2px;
+      }
+
+      .ds-input:focus-visible {
+        border-color: var(--primary);
+        outline: 3px solid var(--ring);
+        outline-offset: 2px;
+      }
+
+      .ds-input[aria-invalid='true'] {
+        border-color: var(--destructive);
+      }
+
+      .ds-input:disabled {
+        border-color: var(--border);
+        background: var(--disabled-background);
+        color: var(--disabled-foreground);
+      }
+
+      .ds-field-help {
+        margin: 0.35rem 0 0;
+        color: var(--muted-foreground);
+        font-size: 0.73rem;
+      }
+
+      .ds-field-error {
+        margin: 0.35rem 0 0;
+        color: var(--destructive);
+        font-size: 0.73rem;
+        font-weight: 600;
+      }
+
+      .ds-empty {
+        display: grid;
+        justify-items: center;
+        padding: 2rem 1.25rem;
+        border: 1px dashed var(--input-border);
+        border-radius: var(--radius);
+        background: var(--card);
+        text-align: center;
+      }
+
+      .ds-empty-mark {
+        display: grid;
+        width: 48px;
+        height: 48px;
+        place-items: center;
+        margin-bottom: 0.9rem;
+        border-radius: 15px;
+        background: var(--secondary);
+        color: var(--success-foreground);
+      }
+
+      .ds-empty-mark svg {
+        width: 23px;
+        height: 23px;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.8;
+      }
+
+      .ds-empty h3 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 700;
+      }
+
+      .ds-empty p {
+        max-width: 52ch;
+        margin: 0.4rem 0 0;
+        color: var(--muted-foreground);
+        font-size: 0.82rem;
+      }
+
+      .ds-dialog-preview {
+        width: min(100%, 460px);
+        margin-inline: auto;
+        padding: 1.4rem;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--card);
+        box-shadow: 0 24px 70px rgb(41 52 49 / 16%);
+      }
+
+      .ds-dialog-preview h3 {
+        margin: 0;
+        font-size: 1.08rem;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+      }
+
+      .ds-dialog-preview p {
+        margin: 0.45rem 0 1.25rem;
+        color: var(--muted-foreground);
+        font-size: 0.84rem;
+      }
+
+      .ds-dialog-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.6rem;
+      }
+
+      .ds-footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-top: 1.5rem;
+        color: var(--muted-foreground);
+        font-size: 0.76rem;
+      }
+
+      .ds-footer a {
+        color: var(--foreground);
+        text-decoration-color: var(--sage);
+      }
+
+      @media (max-width: 900px) {
+        .ds-layout {
+          grid-template-columns: 1fr;
+          gap: 1.25rem;
+          padding-top: 1rem;
+        }
+
+        .ds-index {
+          position: sticky;
+          top: 76px;
+          z-index: 4;
+          max-height: none;
+          margin-inline: -1.25rem;
+          padding: 0.55rem 1.25rem;
+          overflow-x: auto;
+          border-bottom: 1px solid var(--border);
+          background: var(--background);
+        }
+
+        .ds-index-title {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip: rect(0, 0, 0, 0);
+          white-space: nowrap;
+          clip-path: inset(50%);
+        }
+
+        .ds-index nav {
+          display: flex;
+          width: max-content;
+          gap: 0.25rem;
+        }
+
+        .ds-index a {
+          display: inline-flex;
+          min-height: 38px;
+          align-items: center;
+          padding: 0.5rem 0.7rem;
+          white-space: nowrap;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .ds-topbar {
+          min-height: 64px;
+          padding-inline: 1rem;
+        }
+
+        .ds-brand-caption,
+        .ds-topbar-note {
+          display: none;
+        }
+
+        .ds-layout {
+          padding-inline: 1rem;
+        }
+
+        .ds-index {
+          margin-inline: -1rem;
+          padding-inline: 1rem;
+        }
+
+        .ds-hero {
+          grid-template-columns: 1fr;
+          gap: 1.5rem;
+          padding: 1.5rem;
+        }
+
+        .ds-hero-mark {
+          min-height: 104px;
+        }
+
+        .ds-section {
+          padding: 2.35rem 0;
+        }
+
+        .ds-section-heading {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 0.5rem;
+        }
+
+        .ds-principles,
+        .ds-color-grid,
+        .ds-components,
+        .ds-radius-row {
+          grid-template-columns: 1fr;
+        }
+
+        .ds-principles {
+          gap: 0.8rem;
+        }
+
+        .ds-principles li {
+          padding: 0 0 0.8rem;
+          border-right: 0;
+          border-bottom: 1px solid var(--border);
+        }
+
+        .ds-principles li:last-child {
+          padding-bottom: 0;
+          border-bottom: 0;
+        }
+
+        .ds-color-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .ds-color-surface {
+          min-height: 58px;
+        }
+
+        .ds-color-meta {
+          padding: 0.6rem;
+        }
+
+        .ds-color-meta strong {
+          font-size: 0.72rem;
+        }
+
+        .ds-color-meta code {
+          overflow-wrap: anywhere;
+          font-size: 0.65rem;
+        }
+
+        .ds-contrast-row {
+          grid-template-columns: minmax(0, 1fr) auto;
+          gap: 0.5rem;
+        }
+
+        .ds-contrast-sample {
+          grid-column: 1 / -1;
+          grid-row: 2;
+        }
+
+        .ds-type-row {
+          grid-template-columns: 1fr;
+          gap: 0.5rem;
+        }
+
+        .ds-layout-demo {
+          grid-template-columns: 92px minmax(0, 1fr);
+          min-height: 170px;
+        }
+
+        .ds-layout-sidebar,
+        .ds-layout-main {
+          padding: 0.7rem;
+        }
+
+        .ds-layout-content i {
+          min-height: 56px;
+        }
+
+        .ds-footer {
+          flex-direction: column;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="ds-shell">
+      <header class="ds-topbar">
+        <a aria-label="Zelo, início" class="ds-brand" href="#inicio">
+          <span class="ds-wordmark">Zelo</span>
+          <span class="ds-brand-caption">Cuidados da família</span>
+        </a>
+        <p class="ds-topbar-note">
+          Guia de cores, tipografia, layout e componentes
+        </p>
+      </header>
+
+      <div class="ds-layout">
+        <aside aria-label="Índice do design system" class="ds-index">
+          <p class="ds-index-title">Neste guia</p>
+          <nav>
+            <a href="#inicio">Visão geral</a>
+            <a href="#cores">Cores</a>
+            <a href="#contraste">Contraste</a>
+            <a href="#tipografia">Tipografia</a>
+            <a href="#layout-forma">Layout e formas</a>
+            <a href="#componentes">Componentes</a>
+            <a href="#acessibilidade">Acessibilidade</a>
+          </nav>
+        </aside>
+
+        <main class="ds-content">
+          <section aria-labelledby="page-title" class="ds-hero" id="inicio">
+            <div>
+              <h1 id="page-title">Design system do Zelo</h1>
+              <p>
+                Uma linguagem visual clara, acolhedora e confiável para
+                acompanhar os cuidados da família. A identidade é tipográfica;
+                não há logotipo final nem dependência de recursos externos.
+              </p>
+            </div>
+            <div
+              aria-label="Identidade tipográfica provisória"
+              class="ds-hero-mark"
+            >
+              <div>
+                <strong>Zelo</strong>
+                <span>cuidados da família</span>
+              </div>
+            </div>
+          </section>
+
+          <section aria-label="Princípios visuais" class="ds-section">
+            <ul class="ds-principles">
+              <li>
+                <strong>Clareza primeiro</strong>
+                <span>Hierarquia simples e conteúdo fácil de percorrer.</span>
+              </li>
+              <li>
+                <strong>Acolhimento sem ruído</strong>
+                <span>Neutros quentes, sálvia suave e coral pontual.</span>
+              </li>
+              <li>
+                <strong>Confiança acessível</strong>
+                <span>Contraste, foco visível e estados com rótulos.</span>
+              </li>
+            </ul>
+          </section>
+
+          <section aria-labelledby="colors-title" class="ds-section" id="cores">
+            <header class="ds-section-heading">
+              <div>
+                <h2 id="colors-title">Cores e tokens</h2>
+                <p>
+                  A paleta combina um fundo marfim discreto, superfícies brancas
+                  e acentos de coral e verde-sálvia.
+                </p>
+              </div>
+              <a class="ds-source" href="src/index.css"
+                >Tokens em src/index.css</a
+              >
+            </header>
+
+            <div class="ds-color-group">
+              <h3>Base e superfícies</h3>
+              <div class="ds-color-grid">
+                <article class="ds-color">
+                  <div
+                    class="ds-color-surface"
+                    style="--swatch: var(--background)"
+                  ></div>
+                  <div class="ds-color-meta">
+                    <strong>Fundo marfim</strong>
+                    <code>#FAF9F6 · --background</code>
+                  </div>
+                </article>
+                <article class="ds-color">
+                  <div
+                    class="ds-color-surface"
+                    style="--swatch: var(--card)"
+                  ></div>
+                  <div class="ds-color-meta">
+                    <strong>Superfície</strong>
+                    <code>#FFFFFF · --card</code>
+                  </div>
+                </article>
+                <article class="ds-color">
+                  <div
+                    class="ds-color-surface"
+                    style="--swatch: var(--foreground)"
+                  ></div>
+                  <div class="ds-color-meta">
+                    <strong>Texto principal</strong>
+                    <code>#293431 · --foreground</code>
+                  </div>
+                </article>
+                <article class="ds-color">
+                  <div
+                    class="ds-color-surface"
+                    style="--swatch: var(--muted-foreground)"
+                  ></div>
+                  <div class="ds-color-meta">
+                    <strong>Texto secundário</strong>
+                    <code>#68736F · --muted-foreground</code>
+                  </div>
+                </article>
+                <article class="ds-color">
+                  <div
+                    class="ds-color-surface"
+                    style="--swatch: var(--border)"
+                  ></div>
+                  <div class="ds-color-meta">
+                    <strong>Borda</strong>
+                    <code>#E5E8E5 · --border</code>
+                  </div>
+                </article>
+                <article class="ds-color">
+                  <div
+                    class="ds-color-surface"
+                    style="--swatch: var(--input-border)"
+                  ></div>
+                  <div class="ds-color-meta">
+                    <strong>Borda de campo</strong>
+                    <code>#87938D · --input-border</code>
+                  </div>
+                </article>
+              </div>
+            </div>
+
+            <div class="ds-color-group">
+              <h3>Marca e apoio</h3>
+              <div class="ds-color-grid">
+                <article class="ds-color">
+                  <div
+                    class="ds-color-surface"
+                    style="--swatch: var(--brand-coral)"
+                  ></div>
+                  <div class="ds-color-meta">
+                    <strong>Coral de destaque</strong>
+                    <code>#E06853 · --brand-coral</code>
+                  </div>
+                </article>
+                <article class="ds-color">
+                  <div
+                    class="ds-color-surface"
+                    style="--swatch: var(--primary)"
+                  ></div>
+                  <div class="ds-color-meta">
+                    <strong>Coral de ação</strong>
+                    <code>#B14333 · --primary</code>
+                  </div>
+                </article>
+                <article class="ds-color">
+                  <div
+                    class="ds-color-surface"
+                    style="--swatch: var(--primary-hover)"
+                  ></div>
+                  <div class="ds-color-meta">
+                    <strong>Ação em hover</strong>
+                    <code>#963A2D · --primary-hover</code>
+                  </div>
+                </article>
+                <article class="ds-color">
+                  <div
+                    class="ds-color-surface"
+                    style="--swatch: var(--brand-coral-soft)"
+                  ></div>
+                  <div class="ds-color-meta">
+                    <strong>Coral suave</strong>
+                    <code>#F9E8E4 · --brand-coral-soft</code>
+                  </div>
+                </article>
+                <article class="ds-color">
+                  <div
+                    class="ds-color-surface"
+                    style="--swatch: var(--sage)"
+                  ></div>
+                  <div class="ds-color-meta">
+                    <strong>Verde-sálvia</strong>
+                    <code>#A8C5B8 · --sage</code>
+                  </div>
+                </article>
+                <article class="ds-color">
+                  <div
+                    class="ds-color-surface"
+                    style="--swatch: var(--secondary)"
+                  ></div>
+                  <div class="ds-color-meta">
+                    <strong>Fundo de apoio</strong>
+                    <code>#EEF3F0 · --secondary</code>
+                  </div>
+                </article>
+              </div>
+            </div>
+
+            <div class="ds-color-group">
+              <h3>Estados</h3>
+              <div class="ds-color-grid">
+                <article class="ds-color">
+                  <div
+                    class="ds-color-surface"
+                    style="--swatch: var(--success)"
+                  ></div>
+                  <div class="ds-color-meta">
+                    <strong>Sucesso · destaque</strong>
+                    <code>#477A62 · --success</code>
+                  </div>
+                </article>
+                <article class="ds-color">
+                  <div
+                    class="ds-color-surface"
+                    style="--swatch: var(--success-background)"
+                  ></div>
+                  <div class="ds-color-meta">
+                    <strong>Sucesso · fundo</strong>
+                    <code>#EAF3ED · --success-background</code>
+                  </div>
+                </article>
+                <article class="ds-color">
+                  <div
+                    class="ds-color-surface"
+                    style="--swatch: var(--warning)"
+                  ></div>
+                  <div class="ds-color-meta">
+                    <strong>Atenção · destaque</strong>
+                    <code>#A66A20 · --warning</code>
+                  </div>
+                </article>
+                <article class="ds-color">
+                  <div
+                    class="ds-color-surface"
+                    style="--swatch: var(--warning-background)"
+                  ></div>
+                  <div class="ds-color-meta">
+                    <strong>Atenção · fundo</strong>
+                    <code>#FFF4DD · --warning-background</code>
+                  </div>
+                </article>
+                <article class="ds-color">
+                  <div
+                    class="ds-color-surface"
+                    style="--swatch: var(--destructive)"
+                  ></div>
+                  <div class="ds-color-meta">
+                    <strong>Erro · destaque</strong>
+                    <code>#B5473B · --destructive</code>
+                  </div>
+                </article>
+                <article class="ds-color">
+                  <div
+                    class="ds-color-surface"
+                    style="--swatch: var(--destructive-background)"
+                  ></div>
+                  <div class="ds-color-meta">
+                    <strong>Erro · fundo</strong>
+                    <code>#FCEBE8 · --destructive-background</code>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <section
+            aria-labelledby="contrast-title"
+            class="ds-section"
+            id="contraste"
+          >
+            <header class="ds-section-heading">
+              <div>
+                <h2 id="contrast-title">Contraste e uso</h2>
+                <p>
+                  O coral claro é um acento visual; ações com texto branco usam
+                  a variante escura.
+                </p>
+              </div>
+            </header>
+            <div class="ds-contrast-list">
+              <div class="ds-contrast-row">
+                <span>Texto principal · marfim</span>
+                <span
+                  class="ds-contrast-sample"
+                  style="
+                    background: var(--background);
+                    color: var(--foreground);
+                  "
+                  >Exemplo de leitura</span
+                >
+                <span class="ds-ratio">12.24:1</span>
+              </div>
+              <div class="ds-contrast-row">
+                <span>Texto secundário · marfim</span>
+                <span
+                  class="ds-contrast-sample"
+                  style="
+                    background: var(--background);
+                    color: var(--muted-foreground);
+                  "
+                  >Texto de apoio</span
+                >
+                <span class="ds-ratio">4.67:1</span>
+              </div>
+              <div class="ds-contrast-row">
+                <span>Botão primário · branco</span>
+                <span
+                  class="ds-contrast-sample"
+                  style="background: var(--primary); color: #fff"
+                  >Ação principal</span
+                >
+                <span class="ds-ratio">5.65:1</span>
+              </div>
+              <div class="ds-contrast-row">
+                <span>Coral de marca · branco</span>
+                <span
+                  class="ds-contrast-sample"
+                  style="background: var(--brand-coral); color: #fff"
+                  >Uso de destaque</span
+                >
+                <span class="ds-ratio ds-ratio--accent">3.35:1</span>
+              </div>
+              <div class="ds-contrast-row">
+                <span>Atenção · fundo claro</span>
+                <span
+                  class="ds-contrast-sample"
+                  style="
+                    background: var(--warning-background);
+                    color: var(--warning-foreground);
+                  "
+                  >Atenção necessária</span
+                >
+                <span class="ds-ratio">6.19:1</span>
+              </div>
+            </div>
+            <p class="ds-field-help" id="contrast-note">
+              O coral #E06853 não é usado para texto pequeno sobre branco. A
+              variante #B14333 atende ao contraste de texto de botão; status
+              mantêm rótulos além da cor.
+            </p>
+          </section>
+
+          <section
+            aria-labelledby="type-title"
+            class="ds-section"
+            id="tipografia"
+          >
+            <header class="ds-section-heading">
+              <div>
+                <h2 id="type-title">Tipografia</h2>
+                <p>
+                  Plus Jakarta Sans Variable empacotada no app, com fallback
+                  sans-serif. Esta página não depende de fonte remota.
+                </p>
+              </div>
+            </header>
+            <div class="ds-type-grid">
+              <div class="ds-type-row">
+                <div class="ds-type-meta">
+                  <strong>Título principal</strong>
+                  <code>clamp(28px, 3vw, 38px) · 700</code>
+                </div>
+                <p class="ds-type-sample ds-type-display">
+                  Cuidados da família
+                </p>
+              </div>
+              <div class="ds-type-row">
+                <div class="ds-type-meta">
+                  <strong>Título de seção</strong>
+                  <code>18px · 700 · tracking -0.025em</code>
+                </div>
+                <p class="ds-type-sample ds-type-title">
+                  Uma rotina mais clara
+                </p>
+              </div>
+              <div class="ds-type-row">
+                <div class="ds-type-meta">
+                  <strong>Texto de leitura</strong>
+                  <code>16px · 400 · line-height 1.55</code>
+                </div>
+                <p class="ds-type-sample ds-type-body">
+                  Um lugar tranquilo para acompanhar a saúde de quem você ama. A
+                  interface prioriza leitura confortável e frases diretas.
+                </p>
+              </div>
+              <div class="ds-type-row">
+                <div class="ds-type-meta">
+                  <strong>Rótulo</strong>
+                  <code>12–14px · 650–700</code>
+                </div>
+                <p class="ds-type-sample ds-type-label">Campo obrigatório</p>
+              </div>
+            </div>
+          </section>
+
+          <section
+            aria-labelledby="layout-title"
+            class="ds-section"
+            id="layout-forma"
+          >
+            <header class="ds-section-heading">
+              <div>
+                <h2 id="layout-title">Layout e formas</h2>
+                <p>
+                  O shell mantém uma navegação lateral ampla no desktop e
+                  prioriza alvos de toque no celular.
+                </p>
+              </div>
+            </header>
+            <div aria-label="Exemplo de layout desktop" class="ds-layout-demo">
+              <div class="ds-layout-sidebar">
+                <span>Navegação · 264px</span>
+                <div aria-hidden="true" class="ds-layout-nav">
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                </div>
+              </div>
+              <div class="ds-layout-main">
+                <span>Conteúdo · até 1216px</span>
+                <div aria-hidden="true" class="ds-layout-content">
+                  <i></i>
+                  <i></i>
+                </div>
+              </div>
+            </div>
+            <div class="ds-layout-notes">
+              <span class="ds-note-chip">Breakpoint principal: 850px</span>
+              <span class="ds-note-chip">Conteúdo: largura máxima 76rem</span>
+              <span class="ds-note-chip">Mobile: navegação inferior</span>
+              <span class="ds-note-chip">
+                Espaçamentos recorrentes: 8 · 12 · 16 · 24 · 32px
+              </span>
+            </div>
+            <div class="ds-radius-row">
+              <div class="ds-radius-sample ds-radius-sample--control">
+                Campo e botão · 8px
+              </div>
+              <div class="ds-radius-sample ds-radius-sample--card">
+                Cartão · 12px
+              </div>
+              <div class="ds-radius-sample ds-radius-sample--dialog">
+                Diálogo · 16px
+              </div>
+            </div>
+          </section>
+
+          <section
+            aria-labelledby="components-title"
+            class="ds-section"
+            id="componentes"
+          >
+            <header class="ds-section-heading">
+              <div>
+                <h2 id="components-title">Componentes</h2>
+                <p>
+                  Exemplos estáticos dos componentes compartilhados no app.
+                  Ações nesta página são apenas demonstrativas.
+                </p>
+              </div>
+            </header>
+
+            <div class="ds-components">
+              <article class="ds-component">
+                <h3>Botões e estados</h3>
+                <p>Altura mínima de toque, foco visível e rótulo claro.</p>
+                <div class="ds-button-row">
+                  <button class="ds-button ds-button--primary" type="button">
+                    Ação principal
+                  </button>
+                  <button class="ds-button ds-button--secondary" type="button">
+                    Apoio
+                  </button>
+                  <button class="ds-button ds-button--outline" type="button">
+                    Contorno
+                  </button>
+                  <button class="ds-button ds-button--ghost" type="button">
+                    Neutro
+                  </button>
+                  <button
+                    class="ds-button ds-button--destructive"
+                    type="button"
+                  >
+                    Remover
+                  </button>
+                  <button class="ds-button" disabled type="button">
+                    Desabilitado
+                  </button>
+                  <button
+                    aria-busy="true"
+                    class="ds-button ds-button--primary"
+                    type="button"
+                  >
+                    <span aria-hidden="true" class="ds-spinner"></span>
+                    Salvando
+                  </button>
+                </div>
+              </article>
+
+              <article class="ds-component">
+                <h3>Status</h3>
+                <p>O texto acompanha a cor; o estado nunca depende só dela.</p>
+                <div class="ds-status-row">
+                  <span class="ds-status ds-status--neutral">Pendente</span>
+                  <span class="ds-status ds-status--success">Confirmado</span>
+                  <span class="ds-status ds-status--warning">Revisar</span>
+                  <span class="ds-status ds-status--error">Cancelado</span>
+                  <span class="ds-status ds-status--info">Informação</span>
+                </div>
+              </article>
+
+              <article class="ds-component">
+                <h3>Campos</h3>
+                <p>Rótulo persistente, ajuda próxima e erro associado.</p>
+                <div class="ds-field-stack">
+                  <div class="ds-field">
+                    <label for="field-default">Local do compromisso</label>
+                    <input
+                      aria-describedby="field-help"
+                      class="ds-input"
+                      id="field-default"
+                      placeholder="Digite um local"
+                    />
+                    <p class="ds-field-help" id="field-help">
+                      A ajuda aparece logo abaixo do campo.
+                    </p>
+                  </div>
+                  <div class="ds-field">
+                    <label for="field-error">Campo com erro</label>
+                    <input
+                      aria-describedby="field-error-text"
+                      aria-invalid="true"
+                      class="ds-input"
+                      id="field-error"
+                      value="Revise este valor"
+                      readonly
+                    />
+                    <p class="ds-field-error" id="field-error-text">
+                      Confira este campo antes de continuar.
+                    </p>
+                  </div>
+                  <div class="ds-field">
+                    <label for="field-disabled">Campo desabilitado</label>
+                    <input
+                      class="ds-input"
+                      disabled
+                      id="field-disabled"
+                      value="Indisponível"
+                    />
+                  </div>
+                </div>
+              </article>
+
+              <article class="ds-component">
+                <h3>Cartão e estado vazio</h3>
+                <p>Superfície branca, borda sutil e conteúdo direto.</p>
+                <div class="ds-empty">
+                  <span aria-hidden="true" class="ds-empty-mark">
+                    <svg viewBox="0 0 24 24">
+                      <path
+                        d="M12 21s-7-4.35-9-9.2C1.4 7.9 3.6 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.4 0 5.6 3.4 4 7.3C19 16.65 12 21 12 21Z"
+                      />
+                      <path d="M8 12h2l1.2-2.2L13 15l1.2-3H16" />
+                    </svg>
+                  </span>
+                  <h3>Ainda não há informações por aqui</h3>
+                  <p>
+                    Uma mensagem curta explica o estado e orienta o próximo
+                    passo sem depender de cor.
+                  </p>
+                </div>
+              </article>
+
+              <article class="ds-component">
+                <h3>Navegação</h3>
+                <p>Ativo distinguido por fundo, peso e ícone.</p>
+                <div aria-label="Exemplo de navegação" class="ds-layout-nav">
+                  <a aria-current="page" class="ds-index-link" href="#inicio">
+                    Dashboard
+                  </a>
+                  <a class="ds-index-link" href="#componentes">Consultas</a>
+                  <a class="ds-index-link" href="#layout-forma">Calendário</a>
+                </div>
+              </article>
+
+              <article class="ds-component">
+                <h3>Diálogo</h3>
+                <p>
+                  Camada elevada, foco contido e ações fáceis de reconhecer.
+                </p>
+                <div
+                  aria-label="Prévia visual de diálogo"
+                  class="ds-dialog-preview"
+                >
+                  <h3 id="dialog-title">Confirmar alteração</h3>
+                  <p>
+                    Ações importantes usam linguagem clara e oferecem uma saída
+                    segura.
+                  </p>
+                  <div class="ds-dialog-actions">
+                    <button class="ds-button ds-button--outline" type="button">
+                      Voltar
+                    </button>
+                    <button class="ds-button ds-button--primary" type="button">
+                      Confirmar
+                    </button>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section
+            aria-labelledby="a11y-title"
+            class="ds-section"
+            id="acessibilidade"
+          >
+            <header class="ds-section-heading">
+              <div>
+                <h2 id="a11y-title">Acessibilidade e consistência</h2>
+                <p>Regras observadas nos tokens e componentes atuais.</p>
+              </div>
+            </header>
+            <ul>
+              <li>
+                Texto pequeno deve manter contraste mínimo de 4.5:1; texto
+                grande, 3:1.
+              </li>
+              <li>Coral #E06853 é destaque, não texto pequeno sobre branco.</li>
+              <li>
+                Usar #B14333 para ações com texto branco e manter rótulos nos
+                estados.
+              </li>
+              <li>
+                Foco de teclado visível com anel de 3px; campos de erro usam
+                mensagem associada.
+              </li>
+              <li>
+                Ícones do produto vêm de Lucide React; preferir traço
+                consistente e não substituir ícones por emojis.
+              </li>
+              <li>
+                Respeitar a preferência de movimento reduzido e os alvos de
+                toque definidos nos componentes.
+              </li>
+            </ul>
+          </section>
+
+          <footer class="ds-footer">
+            <span>Zelo — cuidados da família</span>
+            <a href="src/index.css">Ver os tokens CSS</a>
+          </footer>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
