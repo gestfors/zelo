@@ -235,6 +235,7 @@ export function AppShell() {
               iconOnly
               item={item}
               key={item.to}
+              onNavigate={() => setShowMoreNavigation(false)}
               suppressActive={showMoreNavigation}
             />
           ))}
