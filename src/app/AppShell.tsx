@@ -10,10 +10,11 @@ import {
   WandSparkles,
   type LucideIcon,
 } from 'lucide-react'
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { LoadingStatus } from '@/components/ui/loading-status'
 import { useAuth } from '@/features/auth/AuthContext'
 import { ReminderBell } from '@/features/lembretes/ReminderBell'
 import { ReminderNotificationRuntime } from '@/features/lembretes/ReminderNotificationRuntime'
@@ -147,7 +148,18 @@ export function AppShell() {
           </div>
         </header>
         <main className="app-content" id="main-content" tabIndex={-1}>
-          <Outlet />
+          <Suspense
+            fallback={
+              <LoadingStatus
+                className="data-skeleton-list"
+                label="Carregando página"
+              >
+                <div className="data-skeleton" />
+              </LoadingStatus>
+            }
+          >
+            <Outlet />
+          </Suspense>
         </main>
       </div>
 

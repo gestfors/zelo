@@ -12,7 +12,9 @@ Vite, React, TypeScript strict, Tailwind CSS, shadcn/ui, React Router com Browse
 
 ## Users
 
-Pessoa da família que organiza e acompanha consultas médicas e exames dos pais.
+Familiar/cuidador que organiza e acompanha consultas médicas e exames dos pais
+idosos. Os pais são beneficiários do cuidado e, conforme confirmado pelo
+usuário, não operam a interface diretamente.
 
 ## Product Purpose
 
@@ -20,11 +22,15 @@ Organizar e acompanhar os cuidados de saúde dos pais em um webapp de uso famili
 
 ## Positioning
 
-Ferramenta privada de uso familiar dedicada à organização de consultas e exames dos pais. Um diferencial além desse foco não foi definido.
+Ferramenta privada de uso familiar dedicada à organização dos cuidados de
+saúde dos pais idosos. Um diferencial competitivo além desse foco não foi
+definido.
 
 ## Operating Context
 
-Uso familiar em português do Brasil, em dispositivos móveis ou desktop. A interface deve ser simples, acolhedora e responsiva.
+Uso por familiar/cuidador, em português do Brasil e em dispositivos móveis ou
+desktop. A interface deve ser simples, acolhedora e responsiva; os pais idosos
+são os beneficiários dos cuidados, não operadores diretos do app.
 
 ## Capabilities and Constraints
 
@@ -48,6 +54,9 @@ Uso familiar em português do Brasil, em dispositivos móveis ou desktop. A inte
 - Nome curto do PWA: “Zelo”.
 - Descrição: “Organize consultas, exames e lembretes de saúde da sua família.”
 - Idioma da interface: português do Brasil.
+- Tom acolhedor para uso familiar.
+- Cores de identidade: coral `#E06853` e verde-sálvia `#A8C5B8`.
+- Tipografia: Plus Jakarta Sans.
 
 ## Evidence on Hand
 
@@ -59,3 +68,9 @@ O briefing do produto e os nomes conceituais das tabelas Supabase foram fornecid
 - Tratar informações de saúde com privacidade e cuidado.
 - Manter tarefas e linguagem simples para uso cotidiano.
 - Ser honesto sobre limites de lembretes e serviços externos.
+
+## Accessibility & Inclusion
+
+- O operador principal é um familiar/cuidador, não os pais idosos diretamente.
+- Manter texto legível, linguagem clara e navegação acessível em telas móveis e
+  desktop para apoiar o uso cotidiano da família.

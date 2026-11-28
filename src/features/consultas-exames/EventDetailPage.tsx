@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Dialog } from '@/components/ui/dialog'
 import { EmptyState } from '@/components/ui/empty-state'
+import { LoadingStatus } from '@/components/ui/loading-status'
 import { SelectField } from '@/components/ui/select-field'
 import { useAuth } from '@/features/auth/AuthContext'
 import { formatDateTime } from '@/lib/dates'
@@ -300,9 +301,9 @@ export function EventDetailPage({ eventId, kind }: EventDetailPageProps) {
             </div>
           </header>
           {settingsQuery.isLoading && (
-            <div
-              aria-label="Carregando modelo do WhatsApp"
+            <LoadingStatus
               className="data-skeleton"
+              label="Carregando modelo do WhatsApp"
             />
           )}
           {settingsQuery.isError && (

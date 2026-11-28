@@ -1,19 +1,54 @@
+import { lazy, useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
 import { AppShell } from './app/AppShell'
-import { HomePage } from './app/HomePage'
-import { EventDetailPage } from './features/consultas-exames/EventDetailPage'
-import { EventListPage } from './features/consultas-exames/EventListPage'
-import { DesignShowcase } from './features/design-system/DesignShowcase'
-import { CalendarPage } from './features/calendario/CalendarPage'
-import { SettingsPage } from './features/configuracoes/SettingsPage'
-import { RemindersPage } from './features/lembretes/RemindersPage'
-import { PdfMonthlyPage } from './features/pdf/PdfMonthlyPage'
 import { LoginPage } from './features/auth/LoginPage'
 import { GuestRoute, ProtectedRoute } from './features/auth/ProtectedRoute'
-import { PacientesPage } from './features/pacientes/PacientesPage'
 import { OfflinePage } from './features/pwa/OfflinePage'
+
+const HomePage = lazy(() =>
+  import('./app/HomePage').then(({ HomePage }) => ({ default: HomePage })),
+)
+const EventDetailPage = lazy(() =>
+  import('./features/consultas-exames/EventDetailPage').then(
+    ({ EventDetailPage }) => ({ default: EventDetailPage }),
+  ),
+)
+const EventListPage = lazy(() =>
+  import('./features/consultas-exames/EventListPage').then(
+    ({ EventListPage }) => ({ default: EventListPage }),
+  ),
+)
+const DesignShowcase = lazy(() =>
+  import('./features/design-system/DesignShowcase').then(
+    ({ DesignShowcase }) => ({ default: DesignShowcase }),
+  ),
+)
+const CalendarPage = lazy(() =>
+  import('./features/calendario/CalendarPage').then(({ CalendarPage }) => ({
+    default: CalendarPage,
+  })),
+)
+const SettingsPage = lazy(() =>
+  import('./features/configuracoes/SettingsPage').then(({ SettingsPage }) => ({
+    default: SettingsPage,
+  })),
+)
+const RemindersPage = lazy(() =>
+  import('./features/lembretes/RemindersPage').then(({ RemindersPage }) => ({
+    default: RemindersPage,
+  })),
+)
+const PdfMonthlyPage = lazy(() =>
+  import('./features/pdf/PdfMonthlyPage').then(({ PdfMonthlyPage }) => ({
+    default: PdfMonthlyPage,
+  })),
+)
+const PacientesPage = lazy(() =>
+  import('./features/pacientes/PacientesPage').then(({ PacientesPage }) => ({
+    default: PacientesPage,
+  })),
+)
 
 function ConsultationDetailRoute() {
   const { eventId = '' } = useParams()

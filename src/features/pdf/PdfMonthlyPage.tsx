@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
+import { LoadingStatus } from '@/components/ui/loading-status'
 import { SelectField } from '@/components/ui/select-field'
 import {
   formatDateOnly,
@@ -21,6 +22,7 @@ import {
   getEventKindLabel,
   getStatusInfo,
 } from '@/features/consultas-exames/event-presentation'
+import { getPdfPalette } from './pdf-theme'
 import { usePdfPatients, usePdfSchedule } from './hooks'
 import {
   buildWhatsAppMessage,
@@ -191,10 +193,10 @@ function PreviewGroup({
 
 function LoadingSchedule() {
   return (
-    <div aria-label="Carregando prévia" className="data-skeleton-list">
+    <LoadingStatus className="data-skeleton-list" label="Carregando prévia">
       <div className="data-skeleton" />
       <div className="data-skeleton" />
-    </div>
+    </LoadingStatus>
   )
 }
 
@@ -268,6 +270,7 @@ export function PdfMonthlyPage() {
       ])
       const blob = await pdf(
         <MonthlyScheduleDocument
+          colors={getPdfPalette()}
           generatedDate={formatDateOnly(getLocalDate())}
           groups={selectedGroups}
           monthLabel={monthLabel}

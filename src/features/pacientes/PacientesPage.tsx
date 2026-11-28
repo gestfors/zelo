@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Dialog } from '@/components/ui/dialog'
 import { EmptyState } from '@/components/ui/empty-state'
+import { LoadingStatus } from '@/components/ui/loading-status'
 import { TextField } from '@/components/ui/text-field'
 import { useAuth } from '@/features/auth/AuthContext'
 import { formatDateOnly } from '@/lib/dates'
@@ -30,11 +31,11 @@ function initials(name: string) {
 
 function PatientSkeleton() {
   return (
-    <div aria-label="Carregando pacientes" className="data-skeleton-list">
+    <LoadingStatus className="data-skeleton-list" label="Carregando pacientes">
       {[0, 1, 2].map((item) => (
         <div className="data-skeleton" key={item} />
       ))}
-    </div>
+    </LoadingStatus>
   )
 }
 

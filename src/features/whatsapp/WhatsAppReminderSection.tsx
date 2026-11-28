@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
+import { LoadingStatus } from '@/components/ui/loading-status'
 import type { EventRecord } from '@/features/consultas-exames/api'
 import { useEvents } from '@/features/consultas-exames/hooks'
 import { useReminderSettings } from '@/features/lembretes/hooks'
@@ -143,10 +144,13 @@ export function WhatsAppReminderSection() {
       </p>
 
       {isLoading && (
-        <div aria-label="Carregando eventos" className="data-skeleton-list">
+        <LoadingStatus
+          className="data-skeleton-list"
+          label="Carregando eventos"
+        >
           <div className="data-skeleton" />
           <div className="data-skeleton" />
-        </div>
+        </LoadingStatus>
       )}
 
       {(eventsHaveError || hasSettingsError) && (

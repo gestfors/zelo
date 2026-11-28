@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
+import { LoadingStatus } from '@/components/ui/loading-status'
 import { getEventHref } from '@/features/consultas-exames/event-presentation'
 import { usePatients } from '@/features/pacientes/usePatients'
 import { formatDateTime } from '@/lib/dates'
@@ -58,10 +59,13 @@ export function ReminderDashboardSection() {
       </header>
 
       {remindersQuery.isLoading && (
-        <div aria-label="Carregando lembretes" className="data-skeleton-list">
+        <LoadingStatus
+          className="data-skeleton-list"
+          label="Carregando lembretes"
+        >
           <div className="data-skeleton" />
           <div className="data-skeleton" />
-        </div>
+        </LoadingStatus>
       )}
 
       {remindersQuery.isError && (

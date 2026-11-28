@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
+import { LoadingStatus } from '@/components/ui/loading-status'
 import { SelectField } from '@/components/ui/select-field'
 import { TextField } from '@/components/ui/text-field'
 import { formatDateTime } from '@/lib/dates'
@@ -29,11 +30,14 @@ interface EventListPageProps {
 
 function EventSkeleton() {
   return (
-    <div aria-label="Carregando compromissos" className="data-skeleton-list">
+    <LoadingStatus
+      className="data-skeleton-list"
+      label="Carregando compromissos"
+    >
       {[0, 1, 2].map((item) => (
         <div className="data-skeleton" key={item} />
       ))}
-    </div>
+    </LoadingStatus>
   )
 }
 

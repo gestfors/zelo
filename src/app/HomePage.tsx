@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
+import { LoadingStatus } from '@/components/ui/loading-status'
 import {
   getEventHref,
   getEventKindLabel,
@@ -138,11 +139,11 @@ function AlertGroup({
 
 function DashboardSkeleton() {
   return (
-    <div aria-label="Carregando dashboard" className="data-skeleton-list">
+    <LoadingStatus className="data-skeleton-list" label="Carregando dashboard">
       <div className="data-skeleton" />
       <div className="data-skeleton" />
       <div className="data-skeleton" />
-    </div>
+    </LoadingStatus>
   )
 }
 

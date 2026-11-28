@@ -13,6 +13,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
+import { LoadingStatus } from '@/components/ui/loading-status'
 import { TextField } from '@/components/ui/text-field'
 import { TextareaField } from '@/components/ui/textarea-field'
 import {
@@ -141,9 +142,9 @@ function BrowserNotificationSettings() {
         </div>
 
         {settingsQuery.isLoading && (
-          <div
-            aria-label="Carregando preferência"
+          <LoadingStatus
             className="data-skeleton notification-settings__skeleton"
+            label="Carregando preferência"
           />
         )}
 
@@ -262,12 +263,12 @@ function EmailReminderSettings() {
         </p>
 
         {settingsQuery.isLoading && (
-          <div
-            aria-label="Carregando configurações de e-mail"
+          <LoadingStatus
             className="data-skeleton-list"
+            label="Carregando configurações de e-mail"
           >
             <div className="data-skeleton" />
-          </div>
+          </LoadingStatus>
         )}
 
         {settingsQuery.isError && (
@@ -334,13 +335,13 @@ function SentEmailHistory() {
       </header>
 
       {sentEmailsQuery.isLoading && (
-        <div
-          aria-label="Carregando e-mails enviados"
+        <LoadingStatus
           className="data-skeleton-list"
+          label="Carregando e-mails enviados"
         >
           <div className="data-skeleton" />
           <div className="data-skeleton" />
-        </div>
+        </LoadingStatus>
       )}
 
       {sentEmailsQuery.isError && (
@@ -452,9 +453,9 @@ function WhatsAppTemplateSettings() {
         </p>
 
         {settingsQuery.isLoading && (
-          <div
-            aria-label="Carregando modelo do WhatsApp"
+          <LoadingStatus
             className="data-skeleton"
+            label="Carregando modelo do WhatsApp"
           />
         )}
 

@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Dialog } from '@/components/ui/dialog'
 import { EmptyState } from '@/components/ui/empty-state'
+import { LoadingStatus } from '@/components/ui/loading-status'
 import { SelectField } from '@/components/ui/select-field'
 import { useEvents } from '@/features/consultas-exames/hooks'
 import type { EventRecord } from '@/features/consultas-exames/api'
@@ -270,10 +271,13 @@ export function CalendarPage() {
       )}
 
       {eventsLoading && (
-        <div aria-label="Carregando calendário" className="data-skeleton-list">
+        <LoadingStatus
+          className="data-skeleton-list"
+          label="Carregando calendário"
+        >
           <div className="data-skeleton" />
           <div className="data-skeleton" />
-        </div>
+        </LoadingStatus>
       )}
 
       {eventsError && (

@@ -51,11 +51,11 @@ describe('App routes and authentication', () => {
     ).toBeInTheDocument()
   })
 
-  it('renders the monthly PDF selectors for an authenticated user', () => {
+  it('renders the monthly PDF selectors for an authenticated user', async () => {
     renderApp('/pdf', authenticated)
 
     expect(
-      screen.getByRole('heading', { name: 'PDF mensal' }),
+      await screen.findByRole('heading', { name: 'PDF mensal' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('combobox', { name: 'Mês' })).toBeInTheDocument()
     expect(screen.getByRole('combobox', { name: 'Ano' })).toBeInTheDocument()
@@ -67,11 +67,11 @@ describe('App routes and authentication', () => {
     ).toHaveLength(2)
   })
 
-  it('renders the reminder center and reminder settings routes', () => {
+  it('renders the reminder center and reminder settings routes', async () => {
     const reminders = renderApp('/lembretes', authenticated)
 
     expect(
-      screen.getByRole('heading', { name: 'Lembretes' }),
+      await screen.findByRole('heading', { name: 'Lembretes' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Ativos' })).toBeInTheDocument()
     expect(
@@ -82,7 +82,7 @@ describe('App routes and authentication', () => {
     renderApp('/configuracoes', authenticated)
 
     expect(
-      screen.getByRole('heading', { name: 'Configurações' }),
+      await screen.findByRole('heading', { name: 'Configurações' }),
     ).toBeInTheDocument()
     expect(
       screen.getByRole('heading', { name: 'Notificações do navegador' }),
@@ -149,11 +149,11 @@ describe('App routes and authentication', () => {
     expect(screen.queryByRole('link', { name: /criar conta/i })).toBeNull()
   })
 
-  it('keeps the design showcase available only in development', () => {
+  it('keeps the design showcase available only in development', async () => {
     renderApp('/__dev/design-system', authenticated)
 
     expect(
-      screen.getByRole('heading', { name: 'Design system' }),
+      await screen.findByRole('heading', { name: 'Design system' }),
     ).toBeInTheDocument()
   })
 })

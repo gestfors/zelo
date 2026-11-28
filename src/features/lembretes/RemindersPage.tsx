@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
+import { LoadingStatus } from '@/components/ui/loading-status'
 import { getEventHref } from '@/features/consultas-exames/event-presentation'
 import { usePatients } from '@/features/pacientes/usePatients'
 import { formatDateTime } from '@/lib/dates'
@@ -246,11 +247,14 @@ export function RemindersPage() {
         </header>
 
         {remindersQuery.isLoading && (
-          <div aria-label="Carregando lembretes" className="data-skeleton-list">
+          <LoadingStatus
+            className="data-skeleton-list"
+            label="Carregando lembretes"
+          >
             <div className="data-skeleton" />
             <div className="data-skeleton" />
             <div className="data-skeleton" />
-          </div>
+          </LoadingStatus>
         )}
 
         {remindersQuery.isError && (
@@ -308,10 +312,13 @@ export function RemindersPage() {
         </header>
 
         {historyQuery.isLoading && (
-          <div aria-label="Carregando histórico" className="data-skeleton-list">
+          <LoadingStatus
+            className="data-skeleton-list"
+            label="Carregando histórico"
+          >
             <div className="data-skeleton" />
             <div className="data-skeleton" />
-          </div>
+          </LoadingStatus>
         )}
 
         {historyQuery.isError && (
