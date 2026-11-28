@@ -12,7 +12,7 @@ import {
   WandSparkles,
   type LucideIcon,
 } from 'lucide-react'
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { toast } from 'sonner'
 import { LoadingStatus } from '@/components/ui/loading-status'
@@ -94,6 +94,7 @@ export function AppShell() {
   const location = useLocation()
   const [isSigningOut, setIsSigningOut] = useState(false)
   const [showMoreNavigation, setShowMoreNavigation] = useState(false)
+  const moreNavigationButtonRef = useRef<HTMLButtonElement>(null)
   const profileQuery = useUserProfile(session?.user.id)
   const email = session?.user.email ?? ''
   const fallbackName = (() => {
@@ -113,6 +114,17 @@ export function AppShell() {
     .join('')
   const pageMobileIndex = getMobileNavigationIndex(location.pathname)
   const mobileActiveIndex = showMoreNavigation ? 4 : pageMobileIndex
+
+  useEffect(() => {
+    setShowMoreNavigation(false)
+  }, [location.pathname])
+
+  function closeMoreNavigationAndFocusTrigger() {
+    setShowMoreNavigation(false)
+    window.requestAnimationFrame(() => {
+      moreNavigationButtonRef.current?.focus({ preventScroll: true })
+    })
+  }
 
   async function handleSignOut() {
     setIsSigningOut(true)
@@ -244,6 +256,7 @@ export function AppShell() {
             aria-label="Mais páginas"
             className={`mobile-nav-item mobile-nav-more-toggle${showMoreNavigation || pageMobileIndex === 4 ? ' mobile-nav-item--active' : ''}`}
             onClick={() => setShowMoreNavigation((isOpen) => !isOpen)}
+            ref={moreNavigationButtonRef}
             type="button"
           >
             <Ellipsis aria-hidden="true" className="nav-icon" size={21} />
@@ -279,7 +292,7 @@ export function AppShell() {
                 <NavigationLink
                   item={item}
                   key={item.to}
-                  onNavigate={() => setShowMoreNavigation(false)}
+                  onNavigate={closeMoreNavigationAndFocusTrigger}
                 />
               ))}
               <button
