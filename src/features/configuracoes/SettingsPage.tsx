@@ -169,12 +169,7 @@ function BrowserNotificationSettings() {
             O Zelo envia uma notificação genérica, sem nomes, consultas, exames,
             locais ou informações clínicas.
           </p>
-          <p className="notification-settings__notice">
-            Com o app instalado e a permissão concedida, o navegador pode
-            receber avisos mesmo com o Zelo fechado. O cron do Supabase verifica
-            lembretes a cada 30 minutos, então o envio pode atrasar até cerca de
-            30 minutos e depende do navegador e do sistema operacional.
-          </p>
+          
           <p className="notification-settings__privacy">
             <ShieldCheck aria-hidden="true" size={17} /> As inscrições ficam
             protegidas no Supabase e são associadas a esta conta.
