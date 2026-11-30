@@ -110,6 +110,22 @@ function isAllowedPushEndpoint(endpoint: string) {
   }
 }
 
+function getAppNavigateUrl() {
+  const appUrl = Deno.env.get('APP_URL')
+  if (!appUrl) return null
+
+  try {
+    const url = new URL(appUrl)
+    if (url.protocol !== 'https:') return null
+    url.search = ''
+    url.hash = ''
+    if (!url.pathname.endsWith('/')) url.pathname += '/'
+    return url.href
+  } catch {
+    return null
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.headers.get('x-cron-secret') !== Deno.env.get('CRON_SECRET')) {
     console.error('Execução de lembretes recusada: segredo do cron inválido')
@@ -214,6 +230,7 @@ Deno.serve(async (req) => {
     const vapidPublicKey = Deno.env.get('VAPID_PUBLIC_KEY')
     const vapidPrivateKey = Deno.env.get('VAPID_PRIVATE_KEY')
     const vapidSubject = Deno.env.get('VAPID_SUBJECT')
+    const appNavigateUrl = getAppNavigateUrl()
     const readySubscriptions = (subscriptions ?? []).filter(
       (subscription: PushSubscriptionRow) =>
         isAllowedPushEndpoint(subscription.endpoint),
@@ -248,6 +265,28 @@ Deno.serve(async (req) => {
             }
 
             try {
+              const payload = appNavigateUrl
+                ? {
+                    web_push: 8030,
+                    notification: {
+                      title: 'Zelo',
+                      lang: 'pt-BR',
+                      dir: 'ltr',
+                      body: 'Voc\u00ea tem um lembrete no Zelo.',
+                      navigate: appNavigateUrl,
+                      silent: false,
+                      icon: new URL(
+                        'icons/zelo-192.png',
+                        appNavigateUrl,
+                      ).href,
+                      badge: new URL(
+                        'icons/zelo-192.png',
+                        appNavigateUrl,
+                      ).href,
+                    },
+                  }
+                : { version: 1 }
+
               await webpush.sendNotification(
                 {
                   endpoint: subscription.endpoint,
@@ -256,7 +295,7 @@ Deno.serve(async (req) => {
                     auth: subscription.auth_secret,
                   },
                 },
-                JSON.stringify({ version: 1 }),
+                JSON.stringify(payload),
                 {
                   TTL: 24 * 60 * 60,
                   urgency: 'high',

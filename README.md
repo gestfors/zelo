@@ -160,7 +160,7 @@ Vite usa `BASE_PATH` para gerar os caminhos de assets e do service worker. O
 
 5. Gere e publique o build estático. Em **Configurações > Lembretes**, ative as notificações em cada aparelho. No iPhone/iPad, instale o Zelo pela opção **Adicionar à Tela de Início** no Safari. Web Push em iPhone/iPad requer iOS/iPadOS 16.4 ou posterior.
 
-O payload push contém somente uma versão técnica; o service worker mostra uma mensagem genérica de lembrete no Zelo, sem dados pessoais ou clínicos. O envio usa a mesma função do cron de e-mails.
+O payload push usa Declarative Web Push com uma mensagem genérica, sem dados pessoais ou clínicos. O valor `APP_URL` já configurado nos secrets da função fornece o destino ao tocar na notificação; nenhum secret novo é necessário. O service worker também interpreta o mesmo payload para navegadores que não oferecem suporte declarativo. O envio usa a mesma função do cron de e-mails.
 
 ## Schema do Supabase
 
