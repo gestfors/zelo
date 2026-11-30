@@ -145,7 +145,7 @@ Vite usa `BASE_PATH` para gerar os caminhos de assets e do service worker. O
   ou iPad, abra o Zelo no Safari e escolha **Compartilhar → Adicionar à Tela de
   Início → Adicionar**.
 - Service workers e instalação PWA exigem HTTPS; `localhost` é a exceção permitida para desenvolvimento. A publicação final deve usar o SSL/HTTPS da Hostinger.
-- Web Push pode chegar com o Zelo fechado quando o usuário ativa a inscrição no aparelho; a entrega depende do navegador e do sistema e pode atrasar até cerca de uma hora pelo intervalo do cron.
+- Web Push pode chegar com o Zelo fechado quando o usuário ativa a inscrição no aparelho; a entrega depende do navegador e do sistema e pode atrasar até cerca de 30 minutos pelo intervalo do cron.
 
 ### Ativar notificações Web Push
 
@@ -190,7 +190,7 @@ e-mail acrescenta
 pelo front-end. Revise e aplique-a manualmente somente se essas colunas e tabela
 ainda não existirem.
 
-A migration `supabase/migrations/20261128220000_web_push_notifications.sql` acrescenta tabelas e RPCs de Web Push. Aplique-a manualmente seguindo as instrucoes da secao Ativar notificacoes Web Push acima.
+A migration `supabase/migrations/20261128220000_web_push_notifications.sql` acrescenta tabelas e RPCs de Web Push. Aplique-a manualmente seguindo as instrucoes da secao Ativar notificacoes Web Push acima. A migration `supabase/migrations/20261129200000_grant_reminder_function_access.sql` concede ao papel `service_role` apenas os privilegios de banco necessarios para a Edge Function ler eventos e configuracoes e gravar a deduplicacao.
 
 A migration `20261128190000_perfis_usuario.sql` acrescenta a tabela `perfis` e
 o bucket privado `avatares`, com RLS e políticas de Storage que isolam cada
@@ -349,14 +349,14 @@ automaticamente.
    supabase functions deploy enviar-lembretes-email --no-verify-jwt
    ```
 
-5. Agende a execução horária pelo SQL Editor. O horário mínimo de cada conta é
-   verificado pela função, no fuso de São Paulo; com frequência horária, o
-   envio pode acontecer até cerca de uma hora depois desse horário:
+5. Agende a execução a cada 30 minutos pelo SQL Editor. O horário mínimo de
+   cada conta é verificado pela função, no fuso de São Paulo; o envio pode
+   acontecer até cerca de 30 minutos depois desse horário:
 
    ```sql
    select cron.schedule(
      'zelo-lembretes-email',
-     '0 * * * *',
+     '*/30 * * * *',
      $$
        select net.http_post(
          url := (
@@ -379,6 +379,24 @@ automaticamente.
      $$
    );
    ```
+
+   Se o job `zelo-lembretes-email` já existe, não execute `cron.schedule` de
+   novo. Altere somente a frequência do job atual no SQL Editor:
+
+   ```sql
+   reset role;
+
+   select cron.alter_job(jobid, schedule := '*/30 * * * *')
+   from cron.job
+   where jobname = 'zelo-lembretes-email';
+
+   select jobname, schedule, active
+   from cron.job
+   where jobname = 'zelo-lembretes-email';
+   ```
+
+   O resultado deve mostrar `*/30 * * * *`. `cron.alter_job` mantém o comando
+   e os secrets atuais do job.
 
    Para revisar ou remover o agendamento, consulte `cron.job` e use
    `cron.unschedule(jobid)` com o `jobid` correspondente. Não inclua o valor do

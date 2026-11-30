@@ -177,6 +177,7 @@ Deno.serve(async (req) => {
   let falhasSmtp = 0
   let pushesEnviados = 0
   let falhasPush = 0
+  let inscricoesPushLidas = 0
 
   for (const [userId, lista] of porUsuario) {
     const { data: cfg, error: configuracaoError } = await supabase
@@ -208,6 +209,7 @@ Deno.serve(async (req) => {
         status: 500,
       })
     }
+    inscricoesPushLidas += subscriptions?.length ?? 0
 
     const vapidPublicKey = Deno.env.get('VAPID_PUBLIC_KEY')
     const vapidPrivateKey = Deno.env.get('VAPID_PRIVATE_KEY')
@@ -283,7 +285,8 @@ Deno.serve(async (req) => {
                     message: deleteSubscriptionError.message,
                   })
                 }
-                continue
+                // This endpoint is gone; stop using it after deleting its row.
+                break
               }
 
               const { error: releaseError } = await supabase
@@ -419,6 +422,16 @@ Deno.serve(async (req) => {
   }
 
   await smtp?.close()
+  console.info('Resumo agregado dos lembretes', {
+    consultas_elegiveis: consultas.data?.length ?? 0,
+    exames_elegiveis: exames.data?.length ?? 0,
+    lembretes_processados: itens.length,
+    inscricoes_push: inscricoesPushLidas,
+    emails_enviados: enviados,
+    falhas_smtp: falhasSmtp,
+    push_aceitos_pelo_provedor: pushesEnviados,
+    falhas_push: falhasPush,
+  })
   return new Response(
     JSON.stringify({
       enviados,

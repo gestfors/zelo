@@ -172,8 +172,8 @@ function BrowserNotificationSettings() {
           <p className="notification-settings__notice">
             Com o app instalado e a permissão concedida, o navegador pode
             receber avisos mesmo com o Zelo fechado. O cron do Supabase verifica
-            lembretes de hora em hora, então o envio pode atrasar até cerca de
-            uma hora e depende do navegador e do sistema operacional.
+            lembretes a cada 30 minutos, então o envio pode atrasar até cerca de
+            30 minutos e depende do navegador e do sistema operacional.
           </p>
           <p className="notification-settings__privacy">
             <ShieldCheck aria-hidden="true" size={17} /> As inscrições ficam
@@ -284,8 +284,8 @@ function EmailReminderSettings() {
             <h3 id="email-reminders-title">Lembretes por e-mail</h3>
             <p>
               O envio automático é executado pelo servidor, mesmo com o app
-              fechado, até cerca de uma hora após o horário mínimo configurado.
-              Ele depende do Supabase estar ativo.
+              fechado, até cerca de 30 minutos após o horário mínimo
+              configurado. Ele depende do Supabase estar ativo.
             </p>
           </div>
         </header>
@@ -335,7 +335,7 @@ function EmailReminderSettings() {
               />
               <TextField
                 error={errors.horario_lembrete?.message}
-                hint="O cron verifica os lembretes de hora em hora, no fuso de São Paulo."
+                hint="O cron verifica os lembretes a cada 30 minutos, no fuso de São Paulo."
                 label="Horário mínimo de envio"
                 type="time"
                 {...register('horario_lembrete')}
