@@ -987,6 +987,43 @@ a {
   cursor: pointer;
 }
 
+.patient-access-fields {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 0.25rem;
+}
+
+.patient-access-toggle {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--foreground);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.patient-access-toggle input {
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.patient-access-note {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.patient-access-error {
+  margin: 0;
+  color: var(--destructive);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
 .patient-list,
 .event-list {
   display: grid;
@@ -4686,5 +4723,179 @@ a {
 
   .pdf-monthly-actions > .ui-button {
     min-height: 2.9rem;
+  }
+}
+
+.patient-portal-page,
+.patient-approval-page {
+  display: grid;
+  gap: 1.4rem;
+}
+
+.patient-portal-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.patient-portal-privacy {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+
+.patient-portal-profile,
+.patient-portal-event,
+.patient-portal-request,
+.patient-approval-card {
+  padding: 1.15rem;
+}
+
+.patient-portal-profile__fields,
+.patient-portal-event__fields,
+.patient-approval-card__proposal {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1.2rem;
+  margin: 1rem 0 0;
+}
+
+.patient-portal-profile__fields > div,
+.patient-portal-event__fields > div,
+.patient-approval-card__proposal > div {
+  min-width: 0;
+}
+
+.patient-portal-profile__fields dt,
+.patient-portal-event__fields dt,
+.patient-approval-card__proposal dt {
+  color: var(--muted-foreground);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.patient-portal-profile__fields dd,
+.patient-portal-event__fields dd,
+.patient-approval-card__proposal dd {
+  margin: 0.18rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.patient-portal-profile__notes,
+.patient-portal-event__fields > div:last-child {
+  grid-column: 1 / -1;
+}
+
+.patient-portal-section-heading {
+  margin-bottom: 0.85rem;
+}
+
+.patient-portal-section-heading h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.patient-portal-section-heading p {
+  margin: 0.25rem 0 0;
+  color: var(--muted-foreground);
+}
+
+.patient-portal-events,
+.patient-portal-requests,
+.patient-approval-list {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.patient-portal-event__header,
+.patient-approval-card__header,
+.patient-portal-request {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.patient-portal-event__header h3,
+.patient-portal-request h3,
+.patient-approval-card__header h2 {
+  margin: 0.12rem 0;
+  font-size: 1rem;
+}
+
+.patient-portal-event__kind,
+.patient-portal-event__date,
+.patient-portal-request p,
+.patient-approval-card__header p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.88rem;
+}
+
+.patient-portal-event__fields {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
+}
+
+.patient-portal-event__actions,
+.patient-approval-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+
+.patient-portal-event__actions p {
+  margin: 0;
+  color: var(--warning-foreground);
+}
+
+.patient-approval-card__proposal {
+  padding: 0.9rem;
+  border-radius: 0.65rem;
+  background: var(--muted);
+}
+
+.patient-approval-card__cancel {
+  margin: 1rem 0 0;
+  padding: 0.8rem;
+  border-radius: 0.65rem;
+  background: var(--warning-background);
+  color: var(--warning-foreground);
+}
+
+@media (max-width: 620px) {
+  .patient-portal-page__actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .patient-portal-page__actions .ui-button {
+    width: 100%;
+  }
+
+  .patient-portal-profile__fields,
+  .patient-portal-event__fields,
+  .patient-approval-card__proposal {
+    grid-template-columns: 1fr;
+  }
+
+  .patient-portal-profile__notes,
+  .patient-portal-event__fields > div:last-child {
+    grid-column: auto;
+  }
+
+  .patient-portal-event__header,
+  .patient-approval-card__header,
+  .patient-portal-request {
+    align-items: flex-start;
+  }
+
+  .patient-approval-card__actions > .ui-button {
+    flex: 1;
   }
 }

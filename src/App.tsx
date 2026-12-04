@@ -50,6 +50,16 @@ const PacientesPage = lazy(() =>
     default: PacientesPage,
   })),
 )
+const PatientPortalPage = lazy(() =>
+  import('./features/pacientes/PatientPortalPage').then(
+    ({ PatientPortalPage }) => ({ default: PatientPortalPage }),
+  ),
+)
+const PatientApprovalPage = lazy(() =>
+  import('./features/pacientes/PatientApprovalPage').then(
+    ({ PatientApprovalPage }) => ({ default: PatientApprovalPage }),
+  ),
+)
 
 function ConsultationDetailRoute() {
   const { eventId = '' } = useParams()
@@ -104,6 +114,11 @@ function App() {
           <Route path="exames/:eventId" element={<ExamDetailRoute />} />
           <Route path="calendario" element={<CalendarPage />} />
           <Route path="pacientes" element={<PacientesPage />} />
+          <Route path="paciente" element={<PatientPortalPage />} />
+          <Route
+            path="solicitacoes-pacientes"
+            element={<PatientApprovalPage />}
+          />
           <Route path="pdf" element={<PdfMonthlyPage />} />
           <Route path="lembretes" element={<RemindersPage />} />
           <Route path="configuracoes" element={<SettingsPage />} />

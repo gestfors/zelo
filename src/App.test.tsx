@@ -85,7 +85,7 @@ describe('App routes and authentication', () => {
       await screen.findByRole('heading', { name: 'Configurações' }),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('heading', { name: 'Notificações do navegador' }),
+      screen.getByRole('heading', { name: 'Notificações push' }),
     ).toBeInTheDocument()
     expect(
       screen.getByRole('heading', { name: 'Lembretes por e-mail' }),
@@ -95,6 +95,29 @@ describe('App routes and authentication', () => {
     ).toBeInTheDocument()
     expect(
       screen.getByRole('heading', { name: 'Instalar o Zelo' }),
+    ).toBeInTheDocument()
+  })
+
+  it('renders the patient portal and approval routes', async () => {
+    const portal = renderApp('/paciente', authenticated)
+
+    expect(
+      await screen.findByRole(
+        'heading',
+        { name: 'Perfil não encontrado' },
+        { timeout: 5000 },
+      ),
+    ).toBeInTheDocument()
+
+    portal.unmount()
+    renderApp('/solicitacoes-pacientes', authenticated)
+
+    expect(
+      await screen.findByRole(
+        'heading',
+        { name: 'Solicitações de pacientes' },
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument()
   })
 

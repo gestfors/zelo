@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      acessos_pacientes: {
+        Row: {
+          criado_em: string
+          id: string
+          paciente_id: string
+          revogado_em: string | null
+          usuario_paciente_id: string
+        }
+        Insert: {
+          criado_em?: string
+          id?: string
+          paciente_id: string
+          revogado_em?: string | null
+          usuario_paciente_id: string
+        }
+        Update: {
+          criado_em?: string
+          id?: string
+          paciente_id?: string
+          revogado_em?: string | null
+          usuario_paciente_id?: string
+        }
+        Relationships: []
+      }
       anexos: {
         Row: {
           created_at: string
@@ -383,11 +407,67 @@ export type Database = {
         }
         Relationships: []
       }
+      solicitacoes_alteracao_paciente: {
+        Row: {
+          created_at: string
+          dados_propostos: Json
+          entidade: 'perfil' | 'consulta' | 'exame'
+          evento_id: string | null
+          id: string
+          operacao: 'adicionar' | 'editar' | 'cancelar'
+          paciente_id: string
+          revisado_em: string | null
+          revisado_por: string | null
+          solicitante_user_id: string
+          status: 'pendente' | 'aprovada' | 'rejeitada'
+        }
+        Insert: {
+          created_at?: string
+          dados_propostos: Json
+          entidade: 'perfil' | 'consulta' | 'exame'
+          evento_id?: string | null
+          id?: string
+          operacao: 'adicionar' | 'editar' | 'cancelar'
+          paciente_id: string
+          revisado_em?: string | null
+          revisado_por?: string | null
+          solicitante_user_id: string
+          status?: 'pendente' | 'aprovada' | 'rejeitada'
+        }
+        Update: {
+          created_at?: string
+          dados_propostos?: Json
+          entidade?: 'perfil' | 'consulta' | 'exame'
+          evento_id?: string | null
+          id?: string
+          operacao?: 'adicionar' | 'editar' | 'cancelar'
+          paciente_id?: string
+          revisado_em?: string | null
+          revisado_por?: string | null
+          solicitante_user_id?: string
+          status?: 'pendente' | 'aprovada' | 'rejeitada'
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      solicitar_alteracao_paciente: {
+        Args: {
+          p_dados_propostos: Json
+          p_entidade: string
+          p_evento_id: string | null
+          p_operacao: string
+          p_paciente_id: string
+        }
+        Returns: string
+      }
+      revisar_solicitacao_paciente: {
+        Args: { p_decisao: string; p_solicitacao_id: string }
+        Returns: undefined
+      }
       registrar_inscricao_push: {
         Args: {
           p_auth_secret: string
@@ -411,6 +491,7 @@ export type Database = {
         | 'realizado'
         | 'aguardando_resultado'
         | 'resultado_disponivel'
+        | 'cancelado'
       tipo_evento: 'consulta' | 'exame'
     }
     CompositeTypes: {
@@ -545,6 +626,7 @@ export const Constants = {
         'realizado',
         'aguardando_resultado',
         'resultado_disponivel',
+        'cancelado',
       ],
       tipo_evento: ['consulta', 'exame'],
     },

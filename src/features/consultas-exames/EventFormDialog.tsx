@@ -59,6 +59,7 @@ const examStatusLabels = {
   realizado: 'Realizado',
   aguardando_resultado: 'Aguardando resultado',
   resultado_disponivel: 'Resultado disponível',
+  cancelado: 'Cancelado',
 } as const
 
 const reminderOptions = Constants.public.Enums.lembrete_app_pref.map(

@@ -1,6 +1,7 @@
 import {
   CalendarDays,
   CalendarHeart,
+  ClipboardCheck,
   Ellipsis,
   FileHeart,
   FileText,
@@ -8,6 +9,7 @@ import {
   LogOut,
   Settings2,
   UserRound,
+  UserRoundCheck,
   UsersRound,
   WandSparkles,
   type LucideIcon,
@@ -20,6 +22,7 @@ import { useAuth } from '@/features/auth/AuthContext'
 import { ReminderBell } from '@/features/lembretes/ReminderBell'
 import { disableWebPush } from '@/features/lembretes/push-subscriptions'
 import { useUserProfile } from '@/features/perfil/hooks'
+import { usePatientAccess } from '@/features/pacientes/access-hooks'
 
 interface NavigationItem {
   to: string
@@ -35,12 +38,22 @@ const desktopNavigation: NavigationItem[] = [
   { to: '/calendario', label: 'Calendário', icon: CalendarDays },
   { to: '/pacientes', label: 'Pacientes', icon: UsersRound },
   { to: '/pdf', label: 'PDF', icon: FileText },
+  {
+    to: '/solicitacoes-pacientes',
+    label: 'Solicitações',
+    icon: ClipboardCheck,
+  },
   { to: '/configuracoes', label: 'Configurações', icon: Settings2 },
 ]
 
 const mobileNavigation = desktopNavigation.slice(0, 4)
-const secondaryMobileNavigation = desktopNavigation.slice(4, 6)
-const mobileSettingsNavigation = desktopNavigation[6]
+const secondaryMobileNavigation = desktopNavigation.slice(4, 7)
+const mobileSettingsNavigation = desktopNavigation[7]
+const patientPortalNavigationItem: NavigationItem = {
+  to: '/paciente',
+  label: 'Meu perfil e agenda',
+  icon: UserRoundCheck,
+}
 
 function NavigationLink({
   iconOnly = false,
@@ -85,13 +98,21 @@ function getMobileNavigationIndex(pathname: string) {
   if (pathname.startsWith('/consultas')) return 1
   if (pathname.startsWith('/exames')) return 2
   if (pathname.startsWith('/calendario')) return 3
-  if (pathname.startsWith('/pacientes') || pathname.startsWith('/pdf')) return 4
+  if (
+    pathname.startsWith('/pacientes') ||
+    pathname.startsWith('/pdf') ||
+    pathname.startsWith('/solicitacoes-pacientes') ||
+    pathname.startsWith('/paciente')
+  ) {
+    return 4
+  }
   return 5
 }
 
 export function AppShell() {
   const { session, signOut } = useAuth()
   const location = useLocation()
+  const patientAccessQuery = usePatientAccess()
   const [isSigningOut, setIsSigningOut] = useState(false)
   const [showMoreNavigation, setShowMoreNavigation] = useState(false)
   const moreNavigationButtonRef = useRef<HTMLButtonElement>(null)
@@ -114,6 +135,16 @@ export function AppShell() {
     .join('')
   const pageMobileIndex = getMobileNavigationIndex(location.pathname)
   const mobileActiveIndex = showMoreNavigation ? 4 : pageMobileIndex
+  const sidebarNavigation = patientAccessQuery.data
+    ? [
+        ...desktopNavigation.slice(0, 7),
+        patientPortalNavigationItem,
+        mobileSettingsNavigation,
+      ]
+    : desktopNavigation
+  const overflowNavigation = patientAccessQuery.data
+    ? [...secondaryMobileNavigation, patientPortalNavigationItem]
+    : secondaryMobileNavigation
 
   useEffect(() => {
     setShowMoreNavigation(false)
@@ -156,7 +187,7 @@ export function AppShell() {
         </Link>
         <p className="nav-section-label">Menu</p>
         <nav aria-label="Navegação principal" className="primary-nav">
-          {desktopNavigation.map((item) => (
+          {sidebarNavigation.map((item) => (
             <NavigationLink item={item} key={item.to} />
           ))}
           {import.meta.env.DEV && (
@@ -288,7 +319,7 @@ export function AppShell() {
               type="button"
             />
             <div className="mobile-nav-more-menu">
-              {secondaryMobileNavigation.map((item) => (
+              {overflowNavigation.map((item) => (
                 <NavigationLink
                   item={item}
                   key={item.to}

@@ -1,5 +1,6 @@
 // deno-lint-ignore no-import-prefix
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { parseInviteRequest } from './validation.ts'
 
 declare const Deno: {
   env: { get(name: string): string | undefined }
@@ -107,32 +108,144 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: 'Informe um e-mail válido.' }, 400, corsOrigin)
   }
 
-  const email =
-    typeof body === 'object' &&
-    body !== null &&
-    'email' in body &&
-    typeof body.email === 'string'
-      ? body.email.trim()
-      : ''
-  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  const inviteRequest = parseInviteRequest(body)
+  if (!inviteRequest) {
     return jsonResponse({ error: 'Informe um e-mail válido.' }, 400, corsOrigin)
   }
+  const { email, patientId } = inviteRequest
 
   const adminClient = createClient(projectUrl, serviceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   })
-  const { error: inviteError } = await adminClient.auth.admin.inviteUserByEmail(
-    email,
-    {
+  if (patientId) {
+    const { data: patient, error: patientError } = await userClient
+      .from('pacientes')
+      .select('id')
+      .eq('id', patientId)
+      .eq('user_id', userData.user.id)
+      .maybeSingle()
+
+    if (patientError) {
+      return jsonResponse(
+        { error: 'Não foi possível validar o paciente.' },
+        500,
+        corsOrigin,
+      )
+    }
+    if (!patient) {
+      return jsonResponse(
+        { error: 'Paciente não encontrado ou sem permissão.' },
+        404,
+        corsOrigin,
+      )
+    }
+
+    const { data: existingAccess, error: accessError } = await adminClient
+      .from('acessos_pacientes')
+      .select('usuario_paciente_id')
+      .eq('paciente_id', patientId)
+      .is('revogado_em', null)
+      .maybeSingle()
+
+    if (accessError) {
+      return jsonResponse(
+        { error: 'O acesso individual ainda não está configurado.' },
+        503,
+        corsOrigin,
+      )
+    }
+    if (existingAccess) {
+      const { data: linkedUser } = await adminClient.auth.admin.getUserById(
+        existingAccess.usuario_paciente_id,
+      )
+      if (linkedUser.user?.email?.toLowerCase() === email.toLowerCase()) {
+        return jsonResponse(
+          { invited: false, patient_linked: true },
+          200,
+          corsOrigin,
+        )
+      }
+      return jsonResponse(
+        { error: 'Este paciente já tem um acesso individual vinculado.' },
+        409,
+        corsOrigin,
+      )
+    }
+  }
+
+  const { data: invitation, error: inviteError } =
+    await adminClient.auth.admin.inviteUserByEmail(email, {
       data: { zelo_invite_pending: true },
       redirectTo,
-    },
-  )
+    })
 
   if (inviteError) {
     return jsonResponse(
       { error: 'Não foi possível enviar o convite.' },
       400,
+      corsOrigin,
+    )
+  }
+
+  if (patientId) {
+    const invitedUserId = invitation.user?.id
+    if (!invitedUserId) {
+      return jsonResponse(
+        {
+          error:
+            'O convite foi iniciado, mas não foi possível confirmar o vínculo. Verifique antes de reenviar.',
+        },
+        500,
+        corsOrigin,
+      )
+    }
+
+    const { error: linkError } = await adminClient
+      .from('acessos_pacientes')
+      .insert({
+        paciente_id: patientId,
+        usuario_paciente_id: invitedUserId,
+      })
+
+    if (linkError) {
+      if (linkError.code === '23505') {
+        const { data: conflictingAccess } = await adminClient
+          .from('acessos_pacientes')
+          .select('usuario_paciente_id')
+          .eq('paciente_id', patientId)
+          .is('revogado_em', null)
+          .maybeSingle()
+        if (conflictingAccess) {
+          const { data: linkedUser } = await adminClient.auth.admin.getUserById(
+            conflictingAccess.usuario_paciente_id,
+          )
+          if (linkedUser.user?.email?.toLowerCase() === email.toLowerCase()) {
+            return jsonResponse(
+              { invited: false, patient_linked: true },
+              200,
+              corsOrigin,
+            )
+          }
+          return jsonResponse(
+            { error: 'Este paciente já tem um acesso individual vinculado.' },
+            409,
+            corsOrigin,
+          )
+        }
+      }
+      return jsonResponse(
+        {
+          error:
+            'O convite foi iniciado, mas não foi possível confirmar o vínculo. Verifique antes de reenviar.',
+        },
+        500,
+        corsOrigin,
+      )
+    }
+
+    return jsonResponse(
+      { invited: true, patient_linked: true },
+      200,
       corsOrigin,
     )
   }

@@ -172,7 +172,7 @@ Os estados usados pela interface respeitam os enums reais:
 
 - `status_consulta`: `agendado`, `confirmado`, `realizado`, `cancelado`
 - `status_exame`: `agendado`, `em_preparo`, `realizado`,
-  `aguardando_resultado`, `resultado_disponivel`
+  `aguardando_resultado`, `resultado_disponivel`, `cancelado`
 - `lembrete_app_pref`: `nenhum`, `7d`, `24h`, `ambos`
 - `tipo_evento`: `consulta`, `exame`
 - `janela_lembrete`: `7d`, `24h`
@@ -191,6 +191,27 @@ pelo front-end. Revise e aplique-a manualmente somente se essas colunas e tabela
 ainda não existirem.
 
 A migration `supabase/migrations/20261128220000_web_push_notifications.sql` acrescenta tabelas e RPCs de Web Push. Aplique-a manualmente seguindo as instrucoes da secao Ativar notificacoes Web Push acima. A migration `supabase/migrations/20261129200000_grant_reminder_function_access.sql` concede ao papel `service_role` apenas os privilegios de banco necessarios para a Edge Function ler eventos e configuracoes e gravar a deduplicacao.
+
+A migration `supabase/migrations/20261203220000_patient_shared_access.sql`
+cria o vínculo opcional de uma conta a um único paciente e uma fila privada de
+solicitações. A migration
+`supabase/migrations/20261204090000_exam_cancelled_status.sql` acrescenta o
+status `cancelado` ao enum real de exames, pois esse enum não permitia registrar
+um cancelamento aprovado sem apagar o evento ou classificá-lo incorretamente.
+Por último,
+`supabase/migrations/20261204100000_patient_access_approval.sql` restringe a
+inserção direta na fila e acrescenta RPCs para enviar solicitações e aprová-las
+ou recusá-las. A aprovação aplica a alteração no perfil/agenda e atualiza o
+estado do pedido na mesma transação. As três migrations são incrementais e
+devem ser revisadas e aplicadas manualmente, nesta ordem; o frontend nunca as
+executa. Não publique a Edge Function de convite vinculado nem habilite convites
+antes de aplicar e validar as migrations no projeto Supabase.
+
+Contas vinculadas consultam apenas o perfil do paciente e suas consultas e
+exames via RLS. Podem propor alterações, inclusões e cancelamentos; os dados
+oficiais só mudam depois da aprovação do master. Anexos e PDFs não são
+compartilhados. Convites usam `app_metadata.zelo_role = 'admin'` na Edge
+Function; o cliente não concede permissões administrativas.
 
 A migration `20261128190000_perfis_usuario.sql` acrescenta a tabela `perfis` e
 o bucket privado `avatares`, com RLS e políticas de Storage que isolam cada
@@ -229,6 +250,18 @@ Antes de produção, no projeto Supabase real:
 4. Confirme que secrets de SMTP, `CRON_SECRET`, `VAPID_PRIVATE_KEY` e `service_role` existem somente
    nos secrets/Vault do Supabase; o bundle do navegador deve conter apenas a
    chave pública `anon`/publishable.
+5. Antes de habilitar o acesso individual, aplique manualmente as três
+   migrations de compartilhamento na ordem documentada. Com duas contas,
+   confirme que a conta do paciente só lê o próprio perfil e os eventos
+   vinculados, não lê anexos nem registros de outra conta e não consegue gravar
+   diretamente no perfil ou na agenda oficial.
+6. Valide o ciclo de solicitação: envio como paciente, revisão como master,
+   recusa sem alterar dados oficiais e aprovação que altera evento/perfil e
+   encerra o pedido na mesma transação. Teste também alterações repetidas para
+   o mesmo perfil/evento e cancelamento de consulta e exame.
+7. Confirme que o convite só é enviado quando `app_metadata.zelo_role` é
+   `admin`, que um paciente sem vínculo não acessa os dados e que revogar o
+   vínculo remove imediatamente o acesso pela RLS.
 
 ## Etapa 2
 

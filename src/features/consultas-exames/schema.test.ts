@@ -26,7 +26,7 @@ describe('event schemas', () => {
     ).toBe(true)
   })
 
-  it('rejects status values that are not in the database enums', () => {
+  it('accepts cancellation for exams and rejects unknown enum values', () => {
     expect(
       consultationSchema.safeParse({
         ...shared,
@@ -40,6 +40,13 @@ describe('event schemas', () => {
         ...shared,
         nome_exame: 'Hemograma',
         status: 'cancelado',
+      }).success,
+    ).toBe(true)
+    expect(
+      examSchema.safeParse({
+        ...shared,
+        nome_exame: 'Hemograma',
+        status: 'em_andamento',
       }).success,
     ).toBe(false)
   })

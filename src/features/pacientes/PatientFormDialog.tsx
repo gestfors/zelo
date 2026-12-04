@@ -1,15 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useEffect } from 'react'
-import { useForm } from 'react-hook-form'
+import { useEffect, useId, useState } from 'react'
+import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { TextField } from '@/components/ui/text-field'
 import { TextareaField } from '@/components/ui/textarea-field'
 import { useAuth } from '@/features/auth/AuthContext'
-import { savePatient, type Patient } from './api'
-import { patientSchema, type PatientFormValues } from './schema'
+import { invitePatientAccount, savePatient, type Patient } from './api'
+import { patientCreationSchema, type PatientCreationFormValues } from './schema'
 
 interface PatientFormDialogProps {
   open: boolean
@@ -17,7 +17,7 @@ interface PatientFormDialogProps {
   patient?: Patient
 }
 
-function getDefaultValues(patient?: Patient): PatientFormValues {
+function getDefaultValues(patient?: Patient): PatientCreationFormValues {
   return {
     nome: patient?.nome ?? '',
     data_nascimento: patient?.data_nascimento ?? '',
@@ -25,6 +25,8 @@ function getDefaultValues(patient?: Patient): PatientFormValues {
     convenio: patient?.convenio ?? '',
     observacoes: patient?.observacoes ?? '',
     cor: patient?.cor ?? '#b14333',
+    convidarPaciente: false,
+    emailPaciente: '',
   }
 }
 
@@ -35,24 +37,76 @@ export function PatientFormDialog({
 }: PatientFormDialogProps) {
   const { session } = useAuth()
   const queryClient = useQueryClient()
+  const inviteOptionId = useId()
+  const [failedInvitationPatientId, setFailedInvitationPatientId] =
+    useState<string>()
+  const isAdmin = session?.user.app_metadata.zelo_role === 'admin'
   const {
+    control,
     formState: { errors },
     handleSubmit,
     register,
     reset,
-  } = useForm<PatientFormValues>({
-    resolver: zodResolver(patientSchema),
+  } = useForm<PatientCreationFormValues>({
+    resolver: zodResolver(patientCreationSchema),
     defaultValues: getDefaultValues(patient),
   })
+  const shouldInvitePatient = useWatch({
+    control,
+    name: 'convidarPaciente',
+  })
+  const invitationFailed =
+    shouldInvitePatient && failedInvitationPatientId !== undefined
+
+  function handleOpenChange(nextOpen: boolean) {
+    if (!nextOpen) setFailedInvitationPatientId(undefined)
+    onOpenChange(nextOpen)
+  }
+
   const saveMutation = useMutation({
-    mutationFn: (values: PatientFormValues) => {
+    mutationFn: async (values: PatientCreationFormValues) => {
       if (!session?.user.id) throw new Error('Sessão indisponível.')
-      return savePatient(session.user.id, values, patient?.id)
+      const savedPatient = await savePatient(
+        session.user.id,
+        values,
+        patient?.id ?? failedInvitationPatientId,
+      )
+
+      if (!isAdmin || !values.convidarPaciente) {
+        return { patient: savedPatient, invitation: 'not-requested' as const }
+      }
+
+      const email = values.emailPaciente?.trim()
+      if (!email) throw new Error('Informe um e-mail válido para o convite.')
+
+      try {
+        const invitation = await invitePatientAccount(savedPatient.id, email)
+        return { patient: savedPatient, invitation }
+      } catch {
+        return { patient: savedPatient, invitation: 'failed' as const }
+      }
     },
-    onSuccess: async () => {
+    onSuccess: async ({ patient: savedPatient, invitation }) => {
       await queryClient.invalidateQueries({ queryKey: ['patients'] })
-      toast.success(patient ? 'Paciente atualizado.' : 'Paciente cadastrado.')
-      onOpenChange(false)
+
+      if (invitation === 'failed') {
+        setFailedInvitationPatientId(savedPatient.id)
+        toast.error(
+          'Paciente salvo, mas não foi possível confirmar o convite e o vínculo. Verifique se o convite chegou antes de tentar novamente.',
+        )
+        return
+      }
+
+      toast.success(
+        invitation === 'invited'
+          ? 'Paciente salvo e convite enviado.'
+          : invitation === 'already-linked'
+            ? 'Este paciente já tem acesso vinculado.'
+            : patient
+              ? 'Paciente atualizado.'
+              : 'Paciente cadastrado.',
+      )
+      handleOpenChange(false)
     },
     onError: () => {
       toast.error('Não foi possível salvar. Revise os dados e tente novamente.')
@@ -65,15 +119,15 @@ export function PatientFormDialog({
 
   return (
     <Dialog
-      description="As informações ficam disponíveis somente na sua conta."
-      onOpenChange={onOpenChange}
+      description="Você mantém o controle dos dados e pode escolher se o paciente terá acesso individual."
+      onOpenChange={handleOpenChange}
       open={open}
       title={patient ? 'Editar paciente' : 'Novo paciente'}
       footer={
         <>
           <Button
             disabled={saveMutation.isPending}
-            onClick={() => onOpenChange(false)}
+            onClick={() => handleOpenChange(false)}
             variant="outline"
           >
             Voltar
@@ -83,7 +137,9 @@ export function PatientFormDialog({
             loading={saveMutation.isPending}
             type="submit"
           >
-            Salvar paciente
+            {invitationFailed
+              ? 'Salvar e tentar convite novamente'
+              : 'Salvar paciente'}
           </Button>
         </>
       }
@@ -148,6 +204,44 @@ export function PatientFormDialog({
           rows={3}
           {...register('observacoes')}
         />
+        {isAdmin && (
+          <div className="patient-access-fields">
+            <label className="patient-access-toggle" htmlFor={inviteOptionId}>
+              <input
+                id={inviteOptionId}
+                type="checkbox"
+                {...register('convidarPaciente')}
+              />
+              <span>Convidar o paciente para acessar o próprio perfil</span>
+            </label>
+            {shouldInvitePatient && (
+              <>
+                <TextField
+                  autoComplete="email"
+                  error={errors.emailPaciente?.message}
+                  label="E-mail do paciente"
+                  maxLength={254}
+                  placeholder="paciente@exemplo.com"
+                  required
+                  type="email"
+                  {...register('emailPaciente')}
+                />
+                <p className="patient-access-note">
+                  O convite permite consultar o próprio perfil e consultas e
+                  exames, sem anexos. Alterações serão enviadas a você para
+                  aprovação. O paciente define a própria senha ao aceitar o
+                  convite.
+                </p>
+              </>
+            )}
+            {invitationFailed && (
+              <p className="patient-access-error" role="alert">
+                O cadastro foi salvo, mas o convite não foi confirmado. Confira
+                o e-mail antes de tentar novamente para evitar duplicidade.
+              </p>
+            )}
+          </div>
+        )}
       </form>
     </Dialog>
   )

@@ -55,6 +55,24 @@ export async function savePatient(
   return data
 }
 
+export async function invitePatientAccount(
+  patientId: string,
+  email: string,
+): Promise<'invited' | 'already-linked'> {
+  const { data, error } = await getSupabaseClient().functions.invoke<{
+    invited: boolean
+    patient_linked: boolean
+  }>('convidar-usuario', {
+    body: { email, patient_id: patientId },
+  })
+
+  if (error || data?.patient_linked !== true) {
+    throw new Error('Não foi possível concluir o convite do paciente.')
+  }
+
+  return data.invited ? 'invited' : 'already-linked'
+}
+
 export async function setPatientActive(
   userId: string,
   patientId: string,

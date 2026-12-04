@@ -24,4 +24,29 @@ export const patientSchema = z.object({
   cor: z.string().regex(/^#[\da-f]{6}$/i, 'Escolha uma cor válida.'),
 })
 
+export const patientCreationSchema = patientSchema
+  .extend({
+    convidarPaciente: z.boolean(),
+    emailPaciente: z.string().trim().max(254).optional(),
+  })
+  .superRefine((values, context) => {
+    if (!values.convidarPaciente) return
+
+    const email = z
+      .string()
+      .trim()
+      .email('Informe um e-mail válido para enviar o convite.')
+      .max(254)
+      .safeParse(values.emailPaciente ?? '')
+
+    if (!email.success) {
+      context.addIssue({
+        code: 'custom',
+        path: ['emailPaciente'],
+        message: 'Informe um e-mail válido para enviar o convite.',
+      })
+    }
+  })
+
 export type PatientFormValues = z.infer<typeof patientSchema>
+export type PatientCreationFormValues = z.infer<typeof patientCreationSchema>

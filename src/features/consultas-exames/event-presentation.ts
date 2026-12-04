@@ -16,6 +16,7 @@ export const examStatusLabels: Record<Exam['status'], string> = {
   realizado: 'Realizado',
   aguardando_resultado: 'Aguardando resultado',
   resultado_disponivel: 'Resultado disponível',
+  cancelado: 'Cancelado',
 }
 
 const consultationStatusVariants: Record<Consultation['status'], BadgeVariant> =
@@ -32,6 +33,7 @@ const examStatusVariants: Record<Exam['status'], BadgeVariant> = {
   realizado: 'success',
   aguardando_resultado: 'warning',
   resultado_disponivel: 'success',
+  cancelado: 'error',
 }
 
 export function getStatusInfo(kind: EventKind, value: string) {
