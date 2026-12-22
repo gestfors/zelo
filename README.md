@@ -99,7 +99,12 @@ supabase functions deploy convidar-usuario --project-ref <project-ref>
 
 Configure `APP_URL` em **Edge Functions → Secrets** com a origem pública do
 Zelo. Se o app estiver em uma subpasta, inclua o caminho nessa URL. Não use
-`--no-verify-jwt` nesta função.
+`--no-verify-jwt` nesta função. O reconvite de conta já existente usa o
+template de e-mail **Magic Link** do Auth e a mesma Redirect URL
+`/convite/aceitar`; confira esse template em **Authentication → Email
+Templates** se quiser ajustar o texto. Para publicar a correção do reconvite
+após revogação: republique esta função e depois o front-end; nenhuma
+migration nova é necessária.
 
 ## Desenvolvimento e qualidade
 
@@ -240,7 +245,15 @@ reenvia convite pendente (admin) e revoga o acesso com confirmação — revogar
 encerra também as solicitações pendentes do paciente. "Convite expirado" não
 é um estado exibido: o Supabase Auth não expõe a expiração do link ao
 front-end, então um link vencido continua como "aguardando aceite" até o
-reenvio gerar um novo. A conta do paciente vê apenas o portal **Meu perfil e
+reenvio gerar um novo. Reconvidar um paciente cujo acesso foi revogado (ou
+cujo e-mail já pertence a uma conta existente e confirmada) também funciona
+pelo cadastro/edição do paciente: como o Supabase Auth recusa um novo convite
+para usuário já registrado, a Edge Function cria um vínculo pendente novo
+para a conta existente e envia um link de acesso (magic link) pelo SMTP do
+Auth para `/convite/aceitar`; o paciente confirma por esse link — sem
+precisar definir a senha de novo — e só então o vínculo ativa e a leitura
+volta. O mesmo caminho vale para reenviar um convite pendente cuja conta já
+confirmou o e-mail. A conta do paciente vê apenas o portal **Meu perfil e
 agenda** (sem menu do master nem Configurações); rotas do master redirecionam
 para o portal, e a RLS continua sendo a barreira real dos dados.
 
@@ -300,7 +313,11 @@ Antes de produção, no projeto Supabase real:
    imediatamente o acesso pela RLS e encerra as solicitações pendentes do
    paciente como rejeitadas. Teste também o reenvio de convite pendente, o
    aceite ativando o vínculo e a navegação restrita do paciente (sem menu do
-   master; rotas do master redirecionando para o portal).
+   master; rotas do master redirecionando para o portal). Teste ainda o
+   reconvite após revogação: revogue, convide o mesmo paciente de novo pelo
+   cadastro/edição, confirme que chega o link de acesso, que antes do aceite
+   a conta não lê nada e que, depois de confirmar pelo link, o vínculo volta
+   a ativo sem definir a senha de novo.
 
 ## Etapa 2
 

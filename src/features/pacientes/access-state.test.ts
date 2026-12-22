@@ -4,6 +4,7 @@ import {
   canRevokePatientAccess,
   derivePatientAccessState,
   isPatientOnlyAccount,
+  mapPatientInviteOutcome,
   patientRedirectPath,
 } from './access-state'
 
@@ -151,6 +152,41 @@ describe('patientRedirectPath', () => {
         linkState: 'ativo',
         pathname: '/pacientes',
       }),
+    ).toBeNull()
+  })
+})
+
+describe('mapPatientInviteOutcome', () => {
+  it('maps a fresh invite and a resend', () => {
+    expect(
+      mapPatientInviteOutcome({ invited: true, patient_linked: true }),
+    ).toBe('invited')
+    expect(
+      mapPatientInviteOutcome({
+        invited: true,
+        patient_linked: true,
+        resent: true,
+      }),
+    ).toBe('resent')
+  })
+
+  it('maps a reinvite of an existing account as success, not failure', () => {
+    expect(
+      mapPatientInviteOutcome({
+        invited: true,
+        patient_linked: true,
+        reinvited: true,
+      }),
+    ).toBe('reinvited')
+  })
+
+  it('maps an already accepted link and unconfirmed responses', () => {
+    expect(
+      mapPatientInviteOutcome({ invited: false, patient_linked: true }),
+    ).toBe('already-linked')
+    expect(mapPatientInviteOutcome(null)).toBeNull()
+    expect(
+      mapPatientInviteOutcome({ invited: true, patient_linked: false }),
     ).toBeNull()
   })
 })

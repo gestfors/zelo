@@ -70,3 +70,29 @@ export function patientRedirectPath(input: {
   }
   return input.pathname === '/paciente' ? null : '/paciente'
 }
+
+/** Resultado de um convite de paciente, como a interface apresenta. */
+export type PatientInviteOutcome =
+  'invited' | 'resent' | 'reinvited' | 'already-linked'
+
+export interface PatientInviteResponse {
+  invited: boolean
+  patient_linked: boolean
+  resent?: boolean
+  reinvited?: boolean
+}
+
+/**
+ * Traduz a resposta da Edge Function `convidar-usuario`. Retorna null quando
+ * o vínculo não foi confirmado (a interface trata como falha do convite).
+ * `reinvited` é o reconvite de uma conta que já existia (ex.: acesso
+ * revogado): sucesso, com link de acesso enviado — não é erro.
+ */
+export function mapPatientInviteOutcome(
+  data: PatientInviteResponse | null | undefined,
+): PatientInviteOutcome | null {
+  if (!data || data.patient_linked !== true) return null
+  if (!data.invited) return 'already-linked'
+  if (data.reinvited) return 'reinvited'
+  return data.resent ? 'resent' : 'invited'
+}
