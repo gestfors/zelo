@@ -2,6 +2,11 @@ import type { Tables } from '@/types/database.types'
 import { getSupabaseClient } from '@/lib/supabase'
 import { normalizeBrazilianPhone } from '@/lib/phone'
 import type { PatientFormValues } from './schema'
+import {
+  mapPatientInviteOutcome,
+  type PatientInviteOutcome,
+  type PatientInviteResponse,
+} from './access-state'
 
 export type Patient = Tables<'pacientes'>
 
@@ -58,21 +63,20 @@ export async function savePatient(
 export async function invitePatientAccount(
   patientId: string,
   email: string,
-): Promise<'invited' | 'resent' | 'already-linked'> {
-  const { data, error } = await getSupabaseClient().functions.invoke<{
-    invited: boolean
-    patient_linked: boolean
-    resent?: boolean
-  }>('convidar-usuario', {
-    body: { email, patient_id: patientId },
-  })
+): Promise<PatientInviteOutcome> {
+  const { data, error } =
+    await getSupabaseClient().functions.invoke<PatientInviteResponse>(
+      'convidar-usuario',
+      {
+        body: { email, patient_id: patientId },
+      },
+    )
 
-  if (error || data?.patient_linked !== true) {
+  const outcome = error ? null : mapPatientInviteOutcome(data)
+  if (!outcome) {
     throw new Error('Não foi possível concluir o convite do paciente.')
   }
-
-  if (!data.invited) return 'already-linked'
-  return data.resent ? 'resent' : 'invited'
+  return outcome
 }
 
 export async function setPatientActive(

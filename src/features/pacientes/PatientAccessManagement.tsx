@@ -89,7 +89,9 @@ export function PatientAccessManagement({
       toast.success(
         result === 'already-linked'
           ? 'Este paciente já aceitou o convite e tem acesso ativo.'
-          : 'Convite reenviado para o paciente.',
+          : result === 'reinvited'
+            ? 'Link de acesso enviado para a conta existente do paciente.'
+            : 'Convite reenviado para o paciente.',
       )
       setResendTarget(undefined)
       setResendEmail('')

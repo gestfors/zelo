@@ -88,6 +88,7 @@ export function PatientFormDialog({
     },
     onSuccess: async ({ patient: savedPatient, invitation }) => {
       await queryClient.invalidateQueries({ queryKey: ['patients'] })
+      await queryClient.invalidateQueries({ queryKey: ['patient-access'] })
 
       if (invitation === 'failed') {
         setFailedInvitationPatientId(savedPatient.id)
@@ -102,11 +103,13 @@ export function PatientFormDialog({
           ? 'Paciente salvo e convite enviado.'
           : invitation === 'resent'
             ? 'Paciente salvo e convite reenviado.'
-            : invitation === 'already-linked'
-              ? 'Este paciente já tem acesso vinculado.'
-              : patient
-                ? 'Paciente atualizado.'
-                : 'Paciente cadastrado.',
+            : invitation === 'reinvited'
+              ? 'Paciente salvo e link de acesso enviado para a conta existente.'
+              : invitation === 'already-linked'
+                ? 'Este paciente já tem acesso vinculado.'
+                : patient
+                  ? 'Paciente atualizado.'
+                  : 'Paciente cadastrado.',
       )
       handleOpenChange(false)
     },
