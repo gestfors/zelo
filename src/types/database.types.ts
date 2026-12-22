@@ -16,21 +16,27 @@ export type Database = {
     Tables: {
       acessos_pacientes: {
         Row: {
+          aceito_em: string | null
           criado_em: string
+          email_convidado: string | null
           id: string
           paciente_id: string
           revogado_em: string | null
           usuario_paciente_id: string
         }
         Insert: {
+          aceito_em?: string | null
           criado_em?: string
+          email_convidado?: string | null
           id?: string
           paciente_id: string
           revogado_em?: string | null
           usuario_paciente_id: string
         }
         Update: {
+          aceito_em?: string | null
           criado_em?: string
+          email_convidado?: string | null
           id?: string
           paciente_id?: string
           revogado_em?: string | null
@@ -467,6 +473,14 @@ export type Database = {
       revisar_solicitacao_paciente: {
         Args: { p_decisao: string; p_solicitacao_id: string }
         Returns: undefined
+      }
+      ativar_acesso_paciente: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      revogar_acesso_paciente: {
+        Args: { p_acesso_id: string }
+        Returns: number
       }
       registrar_inscricao_push: {
         Args: {

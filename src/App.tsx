@@ -5,6 +5,7 @@ import { AppShell } from './app/AppShell'
 import { LoginPage } from './features/auth/LoginPage'
 import { GuestRoute, ProtectedRoute } from './features/auth/ProtectedRoute'
 import { InviteAcceptancePage } from './features/auth/InviteAcceptancePage'
+import { PatientRouteGuard } from './features/pacientes/PatientRouteGuard'
 import { OfflinePage } from './features/pwa/OfflinePage'
 
 const HomePage = lazy(() =>
@@ -102,29 +103,36 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
       </Route>
       <Route element={<ProtectedRoute />}>
-        <Route path="convite/aceitar" element={<InviteAcceptancePage />} />
-        <Route element={<AppShell />}>
-          <Route index element={<HomePage />} />
-          <Route path="consultas" element={<EventListPage kind="consulta" />} />
-          <Route
-            path="consultas/:eventId"
-            element={<ConsultationDetailRoute />}
-          />
-          <Route path="exames" element={<EventListPage kind="exame" />} />
-          <Route path="exames/:eventId" element={<ExamDetailRoute />} />
-          <Route path="calendario" element={<CalendarPage />} />
-          <Route path="pacientes" element={<PacientesPage />} />
-          <Route path="paciente" element={<PatientPortalPage />} />
-          <Route
-            path="solicitacoes-pacientes"
-            element={<PatientApprovalPage />}
-          />
-          <Route path="pdf" element={<PdfMonthlyPage />} />
-          <Route path="lembretes" element={<RemindersPage />} />
-          <Route path="configuracoes" element={<SettingsPage />} />
-          {import.meta.env.DEV && (
-            <Route path="__dev/design-system" element={<DesignShowcase />} />
-          )}
+        <Route element={<PatientRouteGuard />}>
+          <Route path="convite/aceitar" element={<InviteAcceptancePage />} />
+        </Route>
+        <Route element={<PatientRouteGuard />}>
+          <Route element={<AppShell />}>
+            <Route index element={<HomePage />} />
+            <Route
+              path="consultas"
+              element={<EventListPage kind="consulta" />}
+            />
+            <Route
+              path="consultas/:eventId"
+              element={<ConsultationDetailRoute />}
+            />
+            <Route path="exames" element={<EventListPage kind="exame" />} />
+            <Route path="exames/:eventId" element={<ExamDetailRoute />} />
+            <Route path="calendario" element={<CalendarPage />} />
+            <Route path="pacientes" element={<PacientesPage />} />
+            <Route path="paciente" element={<PatientPortalPage />} />
+            <Route
+              path="solicitacoes-pacientes"
+              element={<PatientApprovalPage />}
+            />
+            <Route path="pdf" element={<PdfMonthlyPage />} />
+            <Route path="lembretes" element={<RemindersPage />} />
+            <Route path="configuracoes" element={<SettingsPage />} />
+            {import.meta.env.DEV && (
+              <Route path="__dev/design-system" element={<DesignShowcase />} />
+            )}
+          </Route>
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

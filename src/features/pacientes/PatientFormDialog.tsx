@@ -100,11 +100,13 @@ export function PatientFormDialog({
       toast.success(
         invitation === 'invited'
           ? 'Paciente salvo e convite enviado.'
-          : invitation === 'already-linked'
-            ? 'Este paciente já tem acesso vinculado.'
-            : patient
-              ? 'Paciente atualizado.'
-              : 'Paciente cadastrado.',
+          : invitation === 'resent'
+            ? 'Paciente salvo e convite reenviado.'
+            : invitation === 'already-linked'
+              ? 'Este paciente já tem acesso vinculado.'
+              : patient
+                ? 'Paciente atualizado.'
+                : 'Paciente cadastrado.',
       )
       handleOpenChange(false)
     },

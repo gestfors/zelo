@@ -76,7 +76,10 @@ link recebido. O papel fica em `app_metadata`, que o usuário não pode alterar
 por conta própria, e também é validado no servidor pela Edge Function.
 Convites criam contas separadas: RLS mantém
 os dados de cada conta isolados e não compartilha pacientes, consultas, exames
-ou anexos da conta que enviou o convite.
+ou anexos da conta que enviou o convite. A exceção é o convite de acesso
+individual feito no cadastro/edição de um paciente: ele vincula a conta
+convidada àquele único perfil, pendente até o aceite (ver "Schema do
+Supabase").
 
 O envio usa a função Supabase `convidar-usuario`, implantada com verificação JWT
 ativa, e precisa dos secrets de runtime `APP_URL` e
@@ -202,16 +205,44 @@ Por último,
 `supabase/migrations/20261204100000_patient_access_approval.sql` restringe a
 inserção direta na fila e acrescenta RPCs para enviar solicitações e aprová-las
 ou recusá-las. A aprovação aplica a alteração no perfil/agenda e atualiza o
-estado do pedido na mesma transação. As três migrations são incrementais e
+estado do pedido na mesma transação. A migration
+`supabase/migrations/20261222180000_patient_access_lifecycle.sql` fecha o ciclo
+de vida do vínculo: ele nasce **pendente** no envio do convite (sem leitura de
+nenhum dado pela RLS), só fica **ativo** quando o paciente aceita, define a
+própria senha e a ativação é registrada no banco pela RPC
+`ativar_acesso_paciente`; e a revogação passa a ser feita pela RPC
+transacional `revogar_acesso_paciente`, que corta a leitura e encerra as
+solicitações pendentes daquele paciente como rejeitadas. Vínculos criados
+antes dessa migration só são considerados aceitos no backfill se a conta já
+tinha confirmado o e-mail e concluído a definição de senha
+(`zelo_invite_pending` desligado); quem só recebeu ou clicou no convite
+continua pendente. As migrations são incrementais e
 devem ser revisadas e aplicadas manualmente, nesta ordem; o frontend nunca as
 executa. Não publique a Edge Function de convite vinculado nem habilite convites
-antes de aplicar e validar as migrations no projeto Supabase.
+antes de aplicar e validar as migrations no projeto Supabase. Depois de
+aplicar a migration do ciclo de vida, republique a Edge Function
+`convidar-usuario` (ela passa a registrar o e-mail convidado e a reenviar
+convites pendentes) e só então publique o frontend novo, que já consulta as
+colunas e RPCs dessa migration.
 
 Contas vinculadas consultam apenas o perfil do paciente e suas consultas e
-exames via RLS. Podem propor alterações, inclusões e cancelamentos; os dados
-oficiais só mudam depois da aprovação do master. Anexos e PDFs não são
+exames via RLS, e somente depois de aceitar o convite. Podem propor
+alterações de perfil e de compromissos, **inclusões** de novas consultas e
+exames e **cancelamentos** de compromissos — sempre como solicitação: os dados
+oficiais só mudam depois da aprovação do master, e pedido pendente não altera
+nada. Anexos e PDFs não são
 compartilhados. Convites usam `app_metadata.zelo_role = 'admin'` na Edge
 Function; o cliente não concede permissões administrativas.
+
+O master gerencia os convites em **Pacientes → Convites e acessos
+individuais**: vê cada vínculo como aguardando aceite, ativo ou revogado,
+reenvia convite pendente (admin) e revoga o acesso com confirmação — revogar
+encerra também as solicitações pendentes do paciente. "Convite expirado" não
+é um estado exibido: o Supabase Auth não expõe a expiração do link ao
+front-end, então um link vencido continua como "aguardando aceite" até o
+reenvio gerar um novo. A conta do paciente vê apenas o portal **Meu perfil e
+agenda** (sem menu do master nem Configurações); rotas do master redirecionam
+para o portal, e a RLS continua sendo a barreira real dos dados.
 
 A migration `20261128190000_perfis_usuario.sql` acrescenta a tabela `perfis` e
 o bucket privado `avatares`, com RLS e políticas de Storage que isolam cada
@@ -250,18 +281,26 @@ Antes de produção, no projeto Supabase real:
 4. Confirme que secrets de SMTP, `CRON_SECRET`, `VAPID_PRIVATE_KEY` e `service_role` existem somente
    nos secrets/Vault do Supabase; o bundle do navegador deve conter apenas a
    chave pública `anon`/publishable.
-5. Antes de habilitar o acesso individual, aplique manualmente as três
-   migrations de compartilhamento na ordem documentada. Com duas contas,
+5. Antes de habilitar o acesso individual, aplique manualmente as quatro
+   migrations de compartilhamento na ordem documentada e republique a Edge
+   Function `convidar-usuario`. Com duas contas,
    confirme que a conta do paciente só lê o próprio perfil e os eventos
    vinculados, não lê anexos nem registros de outra conta e não consegue gravar
-   diretamente no perfil ou na agenda oficial.
+   diretamente no perfil ou na agenda oficial. Confirme também que, **antes do
+   aceite** (convite enviado, senha ainda não definida), a conta convidada não
+   lê perfil, consultas, exames nem solicitações — o vínculo pendente não
+   concede leitura.
 6. Valide o ciclo de solicitação: envio como paciente, revisão como master,
    recusa sem alterar dados oficiais e aprovação que altera evento/perfil e
    encerra o pedido na mesma transação. Teste também alterações repetidas para
    o mesmo perfil/evento e cancelamento de consulta e exame.
 7. Confirme que o convite só é enviado quando `app_metadata.zelo_role` é
    `admin`, que um paciente sem vínculo não acessa os dados e que revogar o
-   vínculo remove imediatamente o acesso pela RLS.
+   vínculo pela interface (Pacientes → Convites e acessos individuais) remove
+   imediatamente o acesso pela RLS e encerra as solicitações pendentes do
+   paciente como rejeitadas. Teste também o reenvio de convite pendente, o
+   aceite ativando o vínculo e a navegação restrita do paciente (sem menu do
+   master; rotas do master redirecionando para o portal).
 
 ## Etapa 2
 
