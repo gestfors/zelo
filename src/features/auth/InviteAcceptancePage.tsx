@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button'
 import { TextField } from '@/components/ui/text-field'
 import { useAuth } from './AuthContext'
 import { getSupabaseClient } from '@/lib/supabase'
+import { activatePatientAccess } from '@/features/pacientes/access-api'
+import { useOwnPatientAccessLink } from '@/features/pacientes/access-hooks'
 
 const setupSchema = z
   .object({
@@ -24,6 +26,8 @@ type SetupValues = z.infer<typeof setupSchema>
 export function InviteAcceptancePage() {
   const { session } = useAuth()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const linkQuery = useOwnPatientAccessLink()
   const {
     formState: { errors },
     handleSubmit,
@@ -32,6 +36,16 @@ export function InviteAcceptancePage() {
     resolver: zodResolver(setupSchema),
     defaultValues: { password: '', confirmation: '' },
   })
+
+  async function finishAcceptance() {
+    // A ativação do vínculo vale no banco (RLS): até aqui, o convite pendente
+    // não concedia leitura de nenhum dado do paciente.
+    const activatedPatientAccess = await activatePatientAccess()
+    await queryClient.invalidateQueries({ queryKey: ['patient-access'] })
+    toast.success('Conta configurada. Boas-vindas ao Zelo!')
+    navigate(activatedPatientAccess ? '/paciente' : '/', { replace: true })
+  }
+
   const setPassword = useMutation({
     mutationFn: async (values: SetupValues) => {
       const { error } = await getSupabaseClient().auth.updateUser({
@@ -39,18 +53,29 @@ export function InviteAcceptancePage() {
         data: { zelo_invite_pending: false },
       })
       if (error) throw error
-    },
-    onSuccess: () => {
-      toast.success('Conta configurada. Boas-vindas ao Zelo!')
-      navigate('/', { replace: true })
+      await finishAcceptance()
     },
     onError: () => {
-      toast.error('Não foi possível definir a senha. Tente novamente.')
+      toast.error(
+        'Não foi possível concluir o convite. Se a senha já foi definida, use o botão de concluir a ativação.',
+      )
+      void linkQuery.refetch()
+    },
+  })
+
+  const activateOnly = useMutation({
+    mutationFn: finishAcceptance,
+    onError: () => {
+      toast.error('Não foi possível ativar o acesso. Tente novamente.')
     },
   })
 
   const isPendingInvite =
     session?.user.user_metadata.zelo_invite_pending === true
+  // Senha já definida, mas a ativação do vínculo não concluiu (ex.: falha de
+  // rede logo após definir a senha): permite concluir sem novo convite.
+  const needsActivationOnly =
+    !isPendingInvite && linkQuery.data?.state === 'aguardando-aceite'
 
   return (
     <main className="auth-page">
@@ -62,7 +87,9 @@ export function InviteAcceptancePage() {
           <>
             <h1 id="invite-acceptance-title">Boas-vindas ao Zelo</h1>
             <p className="auth-intro">
-              Defina uma senha para concluir a criação da sua conta.
+              Defina uma senha para concluir a criação da sua conta. Se você foi
+              convidado como paciente, o acesso ao seu perfil só é ativado
+              depois desta etapa.
             </p>
             <form
               className="auth-form"
@@ -90,6 +117,21 @@ export function InviteAcceptancePage() {
                 Criar conta
               </Button>
             </form>
+          </>
+        ) : needsActivationOnly ? (
+          <>
+            <h1 id="invite-acceptance-title">Quase lá</h1>
+            <p className="auth-intro">
+              Sua senha já está definida. Falta só ativar o acesso ao seu perfil
+              de paciente.
+            </p>
+            <Button
+              loading={activateOnly.isPending}
+              onClick={() => activateOnly.mutate()}
+              type="button"
+            >
+              Concluir ativação do acesso
+            </Button>
           </>
         ) : (
           <>

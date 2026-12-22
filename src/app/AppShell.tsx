@@ -14,7 +14,7 @@ import {
   WandSparkles,
   type LucideIcon,
 } from 'lucide-react'
-import { Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { toast } from 'sonner'
 import { LoadingStatus } from '@/components/ui/loading-status'
@@ -22,7 +22,8 @@ import { useAuth } from '@/features/auth/AuthContext'
 import { ReminderBell } from '@/features/lembretes/ReminderBell'
 import { disableWebPush } from '@/features/lembretes/push-subscriptions'
 import { useUserProfile } from '@/features/perfil/hooks'
-import { usePatientAccess } from '@/features/pacientes/access-hooks'
+import { useOwnPatientAccessLink } from '@/features/pacientes/access-hooks'
+import { isPatientOnlyAccount } from '@/features/pacientes/access-state'
 
 interface NavigationItem {
   to: string
@@ -112,9 +113,15 @@ function getMobileNavigationIndex(pathname: string) {
 export function AppShell() {
   const { session, signOut } = useAuth()
   const location = useLocation()
-  const patientAccessQuery = usePatientAccess()
+  const patientLinkQuery = useOwnPatientAccessLink()
   const [isSigningOut, setIsSigningOut] = useState(false)
-  const [showMoreNavigation, setShowMoreNavigation] = useState(false)
+  // Menu "Mais" aberto para uma rota específica; ao navegar, fecha sozinho.
+  const [moreNavigationPath, setMoreNavigationPath] = useState<string | null>(
+    null,
+  )
+  const showMoreNavigation = moreNavigationPath === location.pathname
+  const setShowMoreNavigation = (open: boolean) =>
+    setMoreNavigationPath(open ? location.pathname : null)
   const moreNavigationButtonRef = useRef<HTMLButtonElement>(null)
   const profileQuery = useUserProfile(session?.user.id)
   const email = session?.user.email ?? ''
@@ -135,20 +142,19 @@ export function AppShell() {
     .join('')
   const pageMobileIndex = getMobileNavigationIndex(location.pathname)
   const mobileActiveIndex = showMoreNavigation ? 4 : pageMobileIndex
-  const sidebarNavigation = patientAccessQuery.data
-    ? [
-        ...desktopNavigation.slice(0, 7),
-        patientPortalNavigationItem,
-        mobileSettingsNavigation,
-      ]
+  const isAdmin = session?.user.app_metadata.zelo_role === 'admin'
+  // Conta de paciente vinculado vê só o portal; a RLS é a barreira dos dados,
+  // esta é a camada de interface. Se a consulta do vínculo falhar, mantém a
+  // navegação familiar para não travar o master.
+  const isPatientOnly = isPatientOnlyAccount({
+    isAdmin,
+    linkState: patientLinkQuery.data?.state ?? null,
+  })
+  const homePath = isPatientOnly ? '/paciente' : '/'
+  const sidebarNavigation = isPatientOnly
+    ? [patientPortalNavigationItem]
     : desktopNavigation
-  const overflowNavigation = patientAccessQuery.data
-    ? [...secondaryMobileNavigation, patientPortalNavigationItem]
-    : secondaryMobileNavigation
-
-  useEffect(() => {
-    setShowMoreNavigation(false)
-  }, [location.pathname])
+  const overflowNavigation = secondaryMobileNavigation
 
   function closeMoreNavigationAndFocusTrigger() {
     setShowMoreNavigation(false)
@@ -181,7 +187,7 @@ export function AppShell() {
   return (
     <div className="app-layout">
       <aside className="app-sidebar">
-        <Link aria-label="Zelo, início" className="brand-lockup" to="/">
+        <Link aria-label="Zelo, início" className="brand-lockup" to={homePath}>
           <span className="brand-wordmark">Zelo</span>
           <span className="brand-caption">cuidados da família</span>
         </Link>
@@ -190,7 +196,7 @@ export function AppShell() {
           {sidebarNavigation.map((item) => (
             <NavigationLink item={item} key={item.to} />
           ))}
-          {import.meta.env.DEV && (
+          {import.meta.env.DEV && !isPatientOnly && (
             <NavLink
               className="nav-link dev-nav-link"
               to="/__dev/design-system"
@@ -206,25 +212,43 @@ export function AppShell() {
           )}
         </nav>
         <div className="sidebar-account-card">
-          <Link
-            aria-label="Editar perfil"
-            className="sidebar-account-profile"
-            to="/configuracoes"
-          >
-            <span className="sidebar-account-avatar">
-              {avatarUrl ? (
-                <img alt="" src={avatarUrl} />
-              ) : initials ? (
-                <span aria-hidden="true">{initials}</span>
-              ) : (
-                <UserRound aria-hidden="true" size={22} />
-              )}
-            </span>
-            <span className="sidebar-account-copy">
-              <span className="sidebar-account-name">{profileName}</span>
-              <span className="sidebar-account-email">{email}</span>
-            </span>
-          </Link>
+          {isPatientOnly ? (
+            <div className="sidebar-account-profile">
+              <span className="sidebar-account-avatar">
+                {avatarUrl ? (
+                  <img alt="" src={avatarUrl} />
+                ) : initials ? (
+                  <span aria-hidden="true">{initials}</span>
+                ) : (
+                  <UserRound aria-hidden="true" size={22} />
+                )}
+              </span>
+              <span className="sidebar-account-copy">
+                <span className="sidebar-account-name">{profileName}</span>
+                <span className="sidebar-account-email">{email}</span>
+              </span>
+            </div>
+          ) : (
+            <Link
+              aria-label="Editar perfil"
+              className="sidebar-account-profile"
+              to="/configuracoes"
+            >
+              <span className="sidebar-account-avatar">
+                {avatarUrl ? (
+                  <img alt="" src={avatarUrl} />
+                ) : initials ? (
+                  <span aria-hidden="true">{initials}</span>
+                ) : (
+                  <UserRound aria-hidden="true" size={22} />
+                )}
+              </span>
+              <span className="sidebar-account-copy">
+                <span className="sidebar-account-name">{profileName}</span>
+                <span className="sidebar-account-email">{email}</span>
+              </span>
+            </Link>
+          )}
           <button
             aria-label="Sair da conta"
             className="sidebar-account-logout"
@@ -241,13 +265,17 @@ export function AppShell() {
       <div className="app-frame">
         <header className="app-topbar">
           <div className="topbar-left">
-            <Link aria-label="Zelo, início" className="topbar-brand" to="/">
+            <Link
+              aria-label="Zelo, início"
+              className="topbar-brand"
+              to={homePath}
+            >
               Zelo
             </Link>
             <p className="topbar-copy">Cuidados da família</p>
           </div>
           <div className="topbar-actions">
-            <ReminderBell />
+            {!isPatientOnly && <ReminderBell />}
           </div>
         </header>
         <main className="app-content" id="main-content" tabIndex={-1}>
@@ -267,78 +295,99 @@ export function AppShell() {
       </div>
 
       <nav aria-label="Navegação principal" className="mobile-nav">
-        <div className="mobile-nav-track">
-          <span
-            aria-hidden="true"
-            className="mobile-nav-indicator"
-            style={{ left: `${(mobileActiveIndex / 6) * 100}%` }}
-          />
-          {mobileNavigation.map((item) => (
-            <NavigationLink
-              iconOnly
-              item={item}
-              key={item.to}
-              onNavigate={() => setShowMoreNavigation(false)}
-              suppressActive={showMoreNavigation}
+        {isPatientOnly ? (
+          <div className="mobile-nav-track mobile-nav-track--patient">
+            <span
+              aria-hidden="true"
+              className="mobile-nav-indicator mobile-nav-indicator--patient"
             />
-          ))}
-          <button
-            aria-expanded={showMoreNavigation}
-            aria-label="Mais páginas"
-            className={`mobile-nav-item mobile-nav-more-toggle${showMoreNavigation || pageMobileIndex === 4 ? ' mobile-nav-item--active' : ''}`}
-            onClick={() => setShowMoreNavigation((isOpen) => !isOpen)}
-            ref={moreNavigationButtonRef}
-            type="button"
-          >
-            <Ellipsis aria-hidden="true" className="nav-icon" size={21} />
-          </button>
-          <NavLink
-            aria-label="Configurações"
-            className={({ isActive }) =>
-              `mobile-nav-item mobile-nav-settings${isActive ? ' mobile-nav-item--active' : ''}`
-            }
-            to={mobileSettingsNavigation.to}
-          >
-            <span className="mobile-nav-avatar">
-              {avatarUrl ? (
-                <img alt="" src={avatarUrl} />
-              ) : initials ? (
-                <span aria-hidden="true">{initials}</span>
-              ) : (
-                <UserRound aria-hidden="true" size={20} />
-              )}
-            </span>
-          </NavLink>
-        </div>
-        {showMoreNavigation && (
-          <>
+            <NavigationLink iconOnly item={patientPortalNavigationItem} />
             <button
-              aria-label="Fechar menu Mais"
-              className="mobile-nav-dismiss"
-              onClick={() => setShowMoreNavigation(false)}
+              aria-label="Sair da conta"
+              className="mobile-nav-item"
+              disabled={isSigningOut}
+              onClick={() => void handleSignOut()}
               type="button"
-            />
-            <div className="mobile-nav-more-menu">
-              {overflowNavigation.map((item) => (
+            >
+              <LogOut aria-hidden="true" className="nav-icon" size={19} />
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="mobile-nav-track">
+              <span
+                aria-hidden="true"
+                className="mobile-nav-indicator"
+                style={{ left: `${(mobileActiveIndex / 6) * 100}%` }}
+              />
+              {mobileNavigation.map((item) => (
                 <NavigationLink
+                  iconOnly
                   item={item}
                   key={item.to}
-                  onNavigate={closeMoreNavigationAndFocusTrigger}
+                  onNavigate={() => setShowMoreNavigation(false)}
+                  suppressActive={showMoreNavigation}
                 />
               ))}
               <button
-                className="mobile-nav-more-menu__logout"
-                disabled={isSigningOut}
-                onClick={() => {
-                  setShowMoreNavigation(false)
-                  void handleSignOut()
-                }}
+                aria-expanded={showMoreNavigation}
+                aria-label="Mais páginas"
+                className={`mobile-nav-item mobile-nav-more-toggle${showMoreNavigation || pageMobileIndex === 4 ? ' mobile-nav-item--active' : ''}`}
+                onClick={() => setShowMoreNavigation(!showMoreNavigation)}
+                ref={moreNavigationButtonRef}
                 type="button"
               >
-                <LogOut aria-hidden="true" size={18} />
-                {isSigningOut ? 'Saindo…' : 'Sair'}
+                <Ellipsis aria-hidden="true" className="nav-icon" size={21} />
               </button>
+              <NavLink
+                aria-label="Configurações"
+                className={({ isActive }) =>
+                  `mobile-nav-item mobile-nav-settings${isActive ? ' mobile-nav-item--active' : ''}`
+                }
+                to={mobileSettingsNavigation.to}
+              >
+                <span className="mobile-nav-avatar">
+                  {avatarUrl ? (
+                    <img alt="" src={avatarUrl} />
+                  ) : initials ? (
+                    <span aria-hidden="true">{initials}</span>
+                  ) : (
+                    <UserRound aria-hidden="true" size={20} />
+                  )}
+                </span>
+              </NavLink>
             </div>
+            {showMoreNavigation && (
+              <>
+                <button
+                  aria-label="Fechar menu Mais"
+                  className="mobile-nav-dismiss"
+                  onClick={() => setShowMoreNavigation(false)}
+                  type="button"
+                />
+                <div className="mobile-nav-more-menu">
+                  {overflowNavigation.map((item) => (
+                    <NavigationLink
+                      item={item}
+                      key={item.to}
+                      onNavigate={closeMoreNavigationAndFocusTrigger}
+                    />
+                  ))}
+                  <button
+                    className="mobile-nav-more-menu__logout"
+                    disabled={isSigningOut}
+                    onClick={() => {
+                      setShowMoreNavigation(false)
+                      void handleSignOut()
+                    }}
+                    type="button"
+                  >
+                    <LogOut aria-hidden="true" size={18} />
+                    {isSigningOut ? 'Saindo…' : 'Sair'}
+                  </button>
+                </div>
+              </>
+            )}
           </>
         )}
       </nav>

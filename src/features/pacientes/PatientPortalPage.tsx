@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { CalendarPlus, FilePlus2, Pencil, UserRound } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge, type BadgeVariant } from '@/components/ui/badge'
@@ -20,6 +21,7 @@ import {
   type PatientPortalEvent,
 } from './access-api'
 import {
+  useOwnPatientAccessLink,
   usePatientAccess,
   usePatientPortalEvents,
   usePatientRequests,
@@ -181,6 +183,7 @@ export function PatientPortalPage() {
   const { session } = useAuth()
   const queryClient = useQueryClient()
   const accessQuery = usePatientAccess()
+  const linkQuery = useOwnPatientAccessLink()
   const patientId = accessQuery.data?.patient.id
   const eventsQuery = usePatientPortalEvents(patientId)
   const requestsQuery = usePatientRequests(patientId)
@@ -220,14 +223,30 @@ export function PatientPortalPage() {
   })
 
   const isPendingInvite =
-    session?.user.user_metadata.zelo_invite_pending === true
+    session?.user.user_metadata.zelo_invite_pending === true ||
+    linkQuery.data?.state === 'aguardando-aceite'
 
   if (isPendingInvite) {
     return (
       <EmptyState
-        description="Conclua a configuração da sua conta para acessar o perfil compartilhado."
+        action={
+          <Link className="ui-button ui-button--primary" to="/convite/aceitar">
+            Concluir meu convite
+          </Link>
+        }
+        description="Conclua a configuração da sua conta para acessar o perfil compartilhado. Até o aceite, nenhum dado fica visível."
         icon={UserRound}
         title="Finalize seu convite"
+      />
+    )
+  }
+
+  if (linkQuery.data?.state === 'revogado') {
+    return (
+      <EmptyState
+        description="O responsável revogou o acesso individual a este perfil. Se isso não era esperado, fale com ele para receber um novo convite."
+        icon={UserRound}
+        title="Acesso revogado"
       />
     )
   }

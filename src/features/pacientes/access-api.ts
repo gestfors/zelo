@@ -1,5 +1,11 @@
 import { getSupabaseClient } from '@/lib/supabase'
 import type { Json, Tables } from '@/types/database.types'
+import {
+  derivePatientAccessState,
+  type PatientAccessState,
+} from './access-state'
+
+export type PatientAccessLink = Tables<'acessos_pacientes'>
 
 export type PatientAccessRequest = Tables<'solicitacoes_alteracao_paciente'>
 export type PatientProfile = Pick<
@@ -59,6 +65,31 @@ export interface MasterPatientRequest {
   currentEvent?: { title: string; dateTime: string }
 }
 
+/** Vínculo da própria conta, em qualquer estado (o mais recente). */
+export interface OwnPatientAccessLink {
+  link: PatientAccessLink
+  state: PatientAccessState
+}
+
+export async function getOwnPatientAccessLink(
+  userId: string,
+): Promise<OwnPatientAccessLink | null> {
+  const { data, error } = await getSupabaseClient()
+    .from('acessos_pacientes')
+    .select('*')
+    .eq('usuario_paciente_id', userId)
+    .order('criado_em', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+
+  if (error) {
+    throw new Error('Não foi possível verificar o acesso ao perfil.')
+  }
+  if (!data) return null
+
+  return { link: data, state: derivePatientAccessState(data) }
+}
+
 export async function getPatientAccess(
   userId: string,
 ): Promise<PatientAccess | null> {
@@ -67,6 +98,7 @@ export async function getPatientAccess(
     .from('acessos_pacientes')
     .select('id,paciente_id')
     .eq('usuario_paciente_id', userId)
+    .not('aceito_em', 'is', null)
     .is('revogado_em', null)
     .maybeSingle()
 
@@ -267,4 +299,59 @@ export async function reviewPatientRequest(
   if (error) {
     throw new Error('Não foi possível concluir a revisão da solicitação.')
   }
+}
+
+/** Todos os vínculos dos pacientes do master, para a gestão de convites. */
+export async function listMasterPatientAccessLinks(
+  patientIds: string[],
+): Promise<PatientAccessLink[]> {
+  if (patientIds.length === 0) return []
+
+  const { data, error } = await getSupabaseClient()
+    .from('acessos_pacientes')
+    .select('*')
+    .in('paciente_id', patientIds)
+    .order('criado_em', { ascending: false })
+
+  if (error || !data) {
+    throw new Error('Não foi possível carregar os acessos dos pacientes.')
+  }
+
+  return data
+}
+
+/**
+ * Ativa o vínculo pendente da própria conta. Chamado logo depois de o
+ * paciente definir a senha no aceite do convite; a ativação vale no banco
+ * (RLS), não só na interface. Retorna false para convites sem vínculo de
+ * paciente (conta familiar comum).
+ */
+export async function activatePatientAccess(): Promise<boolean> {
+  const { data, error } = await getSupabaseClient().rpc(
+    'ativar_acesso_paciente',
+  )
+
+  if (error) {
+    throw new Error('Não foi possível ativar o acesso ao perfil.')
+  }
+
+  return data === true
+}
+
+/**
+ * Revoga o acesso pela RPC transacional: corta a leitura e encerra as
+ * solicitações pendentes daquele paciente como rejeitadas. Retorna quantas
+ * solicitações pendentes foram encerradas.
+ */
+export async function revokePatientAccess(accessId: string): Promise<number> {
+  const { data, error } = await getSupabaseClient().rpc(
+    'revogar_acesso_paciente',
+    { p_acesso_id: accessId },
+  )
+
+  if (error || typeof data !== 'number') {
+    throw new Error('Não foi possível revogar o acesso.')
+  }
+
+  return data
 }

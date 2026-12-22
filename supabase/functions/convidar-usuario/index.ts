@@ -142,7 +142,7 @@ Deno.serve(async (req) => {
 
     const { data: existingAccess, error: accessError } = await adminClient
       .from('acessos_pacientes')
-      .select('usuario_paciente_id')
+      .select('usuario_paciente_id, aceito_em')
       .eq('paciente_id', patientId)
       .is('revogado_em', null)
       .maybeSingle()
@@ -159,8 +159,35 @@ Deno.serve(async (req) => {
         existingAccess.usuario_paciente_id,
       )
       if (linkedUser.user?.email?.toLowerCase() === email.toLowerCase()) {
+        if (existingAccess.aceito_em) {
+          return jsonResponse(
+            { invited: false, patient_linked: true },
+            200,
+            corsOrigin,
+          )
+        }
+        // Convite ainda pendente para o mesmo e-mail: reenvia o link. O
+        // vínculo continua pendente (sem leitura) até o paciente aceitar e
+        // definir a própria senha.
+        const { error: resendError } =
+          await adminClient.auth.admin.inviteUserByEmail(email, {
+            data: { zelo_invite_pending: true },
+            redirectTo,
+          })
+        if (resendError) {
+          return jsonResponse(
+            { error: 'Não foi possível reenviar o convite.' },
+            400,
+            corsOrigin,
+          )
+        }
+        await adminClient
+          .from('acessos_pacientes')
+          .update({ email_convidado: email })
+          .eq('paciente_id', patientId)
+          .is('revogado_em', null)
         return jsonResponse(
-          { invited: false, patient_linked: true },
+          { invited: true, patient_linked: true, resent: true },
           200,
           corsOrigin,
         )
@@ -200,18 +227,22 @@ Deno.serve(async (req) => {
       )
     }
 
+    // O vínculo nasce pendente (aceito_em nulo): não concede leitura de
+    // nenhum dado até o paciente aceitar o convite, definir a própria senha
+    // e ativar o acesso pela RPC ativar_acesso_paciente.
     const { error: linkError } = await adminClient
       .from('acessos_pacientes')
       .insert({
         paciente_id: patientId,
         usuario_paciente_id: invitedUserId,
+        email_convidado: email,
       })
 
     if (linkError) {
       if (linkError.code === '23505') {
         const { data: conflictingAccess } = await adminClient
           .from('acessos_pacientes')
-          .select('usuario_paciente_id')
+          .select('usuario_paciente_id, aceito_em')
           .eq('paciente_id', patientId)
           .is('revogado_em', null)
           .maybeSingle()
@@ -221,13 +252,33 @@ Deno.serve(async (req) => {
           )
           if (linkedUser.user?.email?.toLowerCase() === email.toLowerCase()) {
             return jsonResponse(
-              { invited: false, patient_linked: true },
+              {
+                invited: !conflictingAccess.aceito_em,
+                patient_linked: true,
+                resent: !conflictingAccess.aceito_em,
+              },
               200,
               corsOrigin,
             )
           }
           return jsonResponse(
             { error: 'Este paciente já tem um acesso individual vinculado.' },
+            409,
+            corsOrigin,
+          )
+        }
+        const { data: userAccess } = await adminClient
+          .from('acessos_pacientes')
+          .select('paciente_id')
+          .eq('usuario_paciente_id', invitedUserId)
+          .is('revogado_em', null)
+          .maybeSingle()
+        if (userAccess) {
+          return jsonResponse(
+            {
+              error:
+                'Esta conta já está vinculada como paciente de outro perfil.',
+            },
             409,
             corsOrigin,
           )

@@ -12,6 +12,7 @@ import { TextField } from '@/components/ui/text-field'
 import { useAuth } from '@/features/auth/AuthContext'
 import { formatDateOnly } from '@/lib/dates'
 import { setPatientActive, type Patient } from './api'
+import { PatientAccessManagement } from './PatientAccessManagement'
 import { PatientFormDialog } from './PatientFormDialog'
 import { usePatients } from './usePatients'
 
@@ -255,6 +256,10 @@ export function PacientesPage() {
             ))}
           </div>
         </>
+      )}
+
+      {patientsQuery.isSuccess && (
+        <PatientAccessManagement patients={patientsQuery.data} />
       )}
 
       <PatientFormDialog

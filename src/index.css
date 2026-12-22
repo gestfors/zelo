@@ -4899,3 +4899,46 @@ a {
     flex: 1;
   }
 }
+
+/* Gestão de convites e acessos individuais (master) */
+.patient-access-management {
+  margin-top: 2rem;
+}
+
+.patient-access-management__list {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.patient-access-management__card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem;
+}
+
+.patient-access-management__main {
+  min-width: 0;
+}
+
+.patient-access-management__main h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+@media (max-width: 640px) {
+  .patient-access-management__card {
+    flex-direction: column;
+  }
+}
+
+/* Navegação mobile restrita da conta de paciente: portal + sair */
+.mobile-nav-track--patient {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mobile-nav-indicator--patient {
+  left: 0;
+  width: 50%;
+}
